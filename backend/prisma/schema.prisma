@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  name          String?
+  avatar        String?
+  googleId      String   @unique
+  refreshToken  String?
+  role          Role     @default(USER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  children Child[]
+  books    Book[]
+}
+
+model Child {
+  id        String   @id @default(uuid())
+  name      String
+  age       Int?
+  gender    String?
+  interests String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Template {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  coverImage  String?
+  style       String?
+  pageCount   Int      @default(10)
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  pages TemplatePage[]
+  books Book[]
+}
+
+model TemplatePage {
+  id         String  @id @default(uuid())
+  pageNumber Int
+  textPrompt String
+  imagePrompt String?
+  layout     String  @default("text-left")
+
+  templateId String
+  template   Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, pageNumber])
+}
+
+model Book {
+  id         String     @id @default(uuid())
+  childName  String
+  style      String?
+  status     BookStatus @default(DRAFT)
+  pdfUrl     String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templateId String
+  template   Template @relation(fields: [templateId], references: [id])
+  pages             BookPage[]
+  bookIllustrations BookIllustration[]
+}
+
+model BookPage {
+  id         String  @id @default(uuid())
+  pageNumber Int
+  text       String?
+
+  bookId String
+  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  bookIllustrations BookIllustration[]
+
+  @@unique([bookId, pageNumber])
+}
+
+model Illustration {
+  id        String   @id @default(uuid())
+  imageUrl  String
+  prompt    String
+  model     String
+  style     String?
+  tags      String[]
+  createdAt DateTime @default(now())
+
+  bookIllustrations BookIllustration[]
+}
+
+model BookIllustration {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  bookId         String
+  book           Book         @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  illustrationId String
+  illustration   Illustration @relation(fields: [illustrationId], references: [id])
+  bookPageId     String?
+  bookPage       BookPage?    @relation(fields: [bookPageId], references: [id])
+
+  @@unique([bookId, illustrationId])
+}
+
+enum BookStatus {
+  DRAFT
+  GENERATING
+  READY
+  FAILED
+}
+
+enum Role {
+  USER
+  ADMIN
+}
