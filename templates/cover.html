@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Page: cover</title>
+  <style>
+    /* ============================================
+       PAGE TEMPLATE: cover
+       Обложка книги
+       Лимиты: title до 60 символов, subtitle до 80 символов
+       Иллюстрация: 1024×1536 (portrait)
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Comfortaa';
+      src: url('https://fonts.gstatic.com/s/comfortaa/v45/1Pt_g8LJRfWJmhDAuUsSQamb1W0lwk4S4WjMDrMfJQ.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      position: relative;
+      background: linear-gradient(180deg, #FFE5B4 0%, #FFC97A 100%);
+    }
+
+    /* Иллюстрация на всю страницу */
+    .cover-illustration {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 148mm;
+      height: 210mm;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    /* Затемнение сверху для читаемости заголовка */
+    .top-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 70mm;
+      background: linear-gradient(to bottom, rgba(255, 248, 231, 0.95), rgba(255, 248, 231, 0));
+      z-index: 2;
+    }
+
+    /* Затемнение снизу для автора */
+    .bottom-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50mm;
+      background: linear-gradient(to top, rgba(58, 46, 31, 0.7), rgba(58, 46, 31, 0));
+      z-index: 2;
+    }
+
+    /* Заголовок */
+    .title-area {
+      position: absolute;
+      top: 18mm;
+      left: 14mm;
+      right: 14mm;
+      z-index: 3;
+      text-align: center;
+    }
+
+    .book-label {
+      font-size: 10pt;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #C76E3B;
+      text-transform: uppercase;
+      margin-bottom: 6mm;
+    }
+
+    .book-title {
+      font-family: 'Comfortaa', sans-serif;
+      font-size: 26pt;
+      font-weight: 700;
+      color: #3A2E1F;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+    }
+
+    /* Подзаголовок снизу */
+    .subtitle-area {
+      position: absolute;
+      bottom: 18mm;
+      left: 14mm;
+      right: 14mm;
+      z-index: 3;
+      text-align: center;
+    }
+
+    .for-whom {
+      font-size: 12pt;
+      color: #FFF8E7;
+      font-weight: 400;
+      margin-bottom: 3mm;
+      letter-spacing: 0.3px;
+    }
+
+    .for-whom .hero-name {
+      font-weight: 700;
+      color: #FFE5B4;
+    }
+
+    .book-author {
+      font-size: 9pt;
+      color: rgba(255, 248, 231, 0.7);
+      font-weight: 400;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Декоративные звёздочки */
+    .decoration {
+      position: absolute;
+      z-index: 3;
+      font-size: 14pt;
+      color: #C76E3B;
+      opacity: 0.6;
+    }
+
+    .deco-1 { top: 50mm; left: 18mm; }
+    .deco-2 { top: 56mm; right: 22mm; font-size: 10pt; }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Иллюстрация обложки (1024×1536) -->
+    <img
+      class="cover-illustration"
+      src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=1024&h=1536&fit=crop"
+      alt="cover illustration"
+      width="1024"
+      height="1536"
+    >
+
+    <div class="top-overlay"></div>
+    <div class="bottom-overlay"></div>
+
+    <!-- Декоративные элементы -->
+    <span class="decoration deco-1">✦</span>
+    <span class="decoration deco-2">✧</span>
+
+    <!-- Заголовок -->
+    <div class="title-area">
+      <div class="book-label">Сказка для тебя</div>
+      <h1 class="book-title">Маша и её страх темноты</h1>
+    </div>
+
+    <!-- Подпись -->
+    <div class="subtitle-area">
+      <div class="for-whom">для <span class="hero-name">Маши</span>, 5 лет</div>
+      <div class="book-author">My Little Stories</div>
+    </div>
+
+  </div>
+</body>
+</html>

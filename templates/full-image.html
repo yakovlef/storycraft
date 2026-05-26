@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Page: full-image</title>
+  <style>
+    /* ============================================
+       PAGE TEMPLATE: full-image
+       Полностраничная иллюстрация + подпись внизу
+       Лимит текста (caption): 80 символов
+       Иллюстрация: 1024×1536 (portrait, на всю страницу)
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: #FFF8E7;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      position: relative;
+    }
+
+    .full-illustration {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 148mm;
+      height: 210mm;
+      object-fit: cover;
+    }
+
+    /* Затемнение снизу под подпись */
+    .caption-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50mm;
+      background: linear-gradient(to top, rgba(58, 46, 31, 0.85), rgba(58, 46, 31, 0));
+      z-index: 1;
+    }
+
+    .caption-area {
+      position: absolute;
+      bottom: 14mm;
+      left: 14mm;
+      right: 14mm;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .caption-area p {
+      font-size: 13pt;
+      font-weight: 400;
+      font-style: italic;
+      color: #FFF8E7;
+      line-height: 1.4;
+      letter-spacing: 0.3px;
+    }
+
+    .caption-area .hero-name {
+      font-weight: 700;
+      color: #FFE5B4;
+      font-style: normal;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 6mm;
+      right: 14mm;
+      font-size: 9pt;
+      color: rgba(255, 248, 231, 0.7);
+      font-weight: 700;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <img
+      class="full-illustration"
+      src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1024&h=1536&fit=crop"
+      alt="full page illustration"
+      width="1024"
+      height="1536"
+    >
+
+    <div class="caption-overlay"></div>
+
+    <div class="caption-area">
+      <p>И тогда <span class="hero-name">Маша</span> сделала глубокий вдох…</p>
+    </div>
+
+    <div class="page-number">7</div>
+  </div>
+</body>
+</html>

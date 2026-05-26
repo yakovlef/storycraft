@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Draft book</title>
+  <style>
+    /* override: гарантируем разрыв страницы между .page */
+    .page { break-after: page; }
+    .page:last-child { break-after: auto; }
+    /* override: 7 шаблонов задают html,body фиксированной A5 — это убивает скролл в браузере */
+    html, body {
+      width: auto !important;
+      height: auto !important;
+      overflow: auto !important;
+      background: #888 !important;
+    }
+    /* в браузере — лёгкий зазор между листами для наглядности; в PDF не виден (break-after режет) */
+    .page { margin: 8mm auto !important; box-shadow: 0 4px 24px rgba(0,0,0,0.25) !important; }
+    @media print {
+      .page { margin: 0 !important; box-shadow: none !important; }
+    }
+  </style>
+<!-- styles: cover -->
+<style>
+    /* ============================================
+       PAGE TEMPLATE: cover
+       Обложка книги
+       Лимиты: title до 60 символов, subtitle до 80 символов
+       Иллюстрация: 1024×1536 (portrait)
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Comfortaa';
+      src: url('https://fonts.gstatic.com/s/comfortaa/v45/1Pt_g8LJRfWJmhDAuUsSQamb1W0lwk4S4WjMDrMfJQ.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      position: relative;
+      background: linear-gradient(180deg, #FFE5B4 0%, #FFC97A 100%);
+    }
+
+    /* Иллюстрация на всю страницу */
+    .cover-illustration {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 148mm;
+      height: 210mm;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    /* Затемнение сверху для читаемости заголовка */
+    .top-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 70mm;
+      background: linear-gradient(to bottom, rgba(255, 248, 231, 0.95), rgba(255, 248, 231, 0));
+      z-index: 2;
+    }
+
+    /* Затемнение снизу для автора */
+    .bottom-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50mm;
+      background: linear-gradient(to top, rgba(58, 46, 31, 0.7), rgba(58, 46, 31, 0));
+      z-index: 2;
+    }
+
+    /* Заголовок */
+    .title-area {
+      position: absolute;
+      top: 18mm;
+      left: 14mm;
+      right: 14mm;
+      z-index: 3;
+      text-align: center;
+    }
+
+    .book-label {
+      font-size: 10pt;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #C76E3B;
+      text-transform: uppercase;
+      margin-bottom: 6mm;
+    }
+
+    .book-title {
+      font-family: 'Comfortaa', sans-serif;
+      font-size: 26pt;
+      font-weight: 700;
+      color: #3A2E1F;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+    }
+
+    /* Подзаголовок снизу */
+    .subtitle-area {
+      position: absolute;
+      bottom: 18mm;
+      left: 14mm;
+      right: 14mm;
+      z-index: 3;
+      text-align: center;
+    }
+
+    .for-whom {
+      font-size: 12pt;
+      color: #FFF8E7;
+      font-weight: 400;
+      margin-bottom: 3mm;
+      letter-spacing: 0.3px;
+    }
+
+    .for-whom .hero-name {
+      font-weight: 700;
+      color: #FFE5B4;
+    }
+
+    .book-author {
+      font-size: 9pt;
+      color: rgba(255, 248, 231, 0.7);
+      font-weight: 400;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Декоративные звёздочки */
+    .decoration {
+      position: absolute;
+      z-index: 3;
+      font-size: 14pt;
+      color: #C76E3B;
+      opacity: 0.6;
+    }
+
+    .deco-1 { top: 50mm; left: 18mm; }
+    .deco-2 { top: 56mm; right: 22mm; font-size: 10pt; }
+  </style>
+<!-- styles: full-image-top -->
+<style>
+    /* ============================================
+       PAGE TEMPLATE: full-image-top
+       Картинка сверху (60%) + текст снизу (40%)
+       Лимит текста: 250 символов
+       Иллюстрация: 1536×1024 (landscape)
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: #FFF8E7;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .illustration-area {
+      width: 100%;
+      height: 126mm;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, #FFE5B4 0%, #FFDAB9 100%);
+    }
+
+    .illustration-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .illustration-area::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8mm;
+      background: linear-gradient(to bottom, transparent, #FFF8E7);
+    }
+
+    .text-area {
+      width: 100%;
+      height: 84mm;
+      padding: 8mm 14mm 12mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .text-area p {
+      font-size: 14pt;
+      line-height: 1.5;
+      color: #3A2E1F;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .text-area .hero-name {
+      font-weight: 700;
+      color: #C76E3B;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 6mm;
+      right: 14mm;
+      font-size: 9pt;
+      color: #B8956A;
+      font-weight: 700;
+    }
+  </style>
+<!-- styles: full-image-bottom -->
+<style>
+    /* ============================================
+       PAGE TEMPLATE: full-image-bottom
+       Текст сверху (40%) + картинка снизу (60%)
+       Лимит текста: 250 символов
+       Иллюстрация: 1536×1024 (landscape)
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: #FFF8E7;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .text-area {
+      width: 100%;
+      height: 84mm;
+      padding: 14mm 14mm 8mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .text-area p {
+      font-size: 14pt;
+      line-height: 1.5;
+      color: #3A2E1F;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .text-area .hero-name {
+      font-weight: 700;
+      color: #C76E3B;
+    }
+
+    .illustration-area {
+      width: 100%;
+      height: 126mm;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, #FFE5B4 0%, #FFDAB9 100%);
+    }
+
+    .illustration-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .illustration-area::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8mm;
+      background: linear-gradient(to top, transparent, #FFF8E7);
+      z-index: 1;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 6mm;
+      right: 14mm;
+      font-size: 9pt;
+      color: #FFF8E7;
+      font-weight: 700;
+      z-index: 2;
+      text-shadow: 0 0 2mm rgba(0, 0, 0, 0.5);
+    }
+  </style>
+<!-- styles: full-image -->
+<style>
+    /* ============================================
+       PAGE TEMPLATE: full-image
+       Полностраничная иллюстрация + подпись внизу
+       Лимит текста (caption): 80 символов
+       Иллюстрация: 1024×1536 (portrait, на всю страницу)
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: #FFF8E7;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      position: relative;
+    }
+
+    .full-illustration {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 148mm;
+      height: 210mm;
+      object-fit: cover;
+    }
+
+    /* Затемнение снизу под подпись */
+    .caption-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50mm;
+      background: linear-gradient(to top, rgba(58, 46, 31, 0.85), rgba(58, 46, 31, 0));
+      z-index: 1;
+    }
+
+    .caption-area {
+      position: absolute;
+      bottom: 14mm;
+      left: 14mm;
+      right: 14mm;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .caption-area p {
+      font-size: 13pt;
+      font-weight: 400;
+      font-style: italic;
+      color: #FFF8E7;
+      line-height: 1.4;
+      letter-spacing: 0.3px;
+    }
+
+    .caption-area .hero-name {
+      font-weight: 700;
+      color: #FFE5B4;
+      font-style: normal;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 6mm;
+      right: 14mm;
+      font-size: 9pt;
+      color: rgba(255, 248, 231, 0.7);
+      font-weight: 700;
+      z-index: 2;
+    }
+  </style>
+<!-- styles: text-only -->
+<style>
+    /* ============================================
+       PAGE TEMPLATE: text-only
+       Только текст — для развёрнутых моментов истории
+       Лимит текста: 500 символов (~200 слов)
+       Без иллюстраций
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Comfortaa';
+      src: url('https://fonts.gstatic.com/s/comfortaa/v45/1Pt_g8LJRfWJmhDAuUsSQamb1W0lwk4S4WjMDrMfJQ.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: #FFF8E7;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      padding: 30mm 18mm 18mm 18mm;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Декоративный орнамент сверху */
+    .ornament-top {
+      text-align: center;
+      font-size: 18pt;
+      color: #C76E3B;
+      opacity: 0.6;
+      margin-bottom: 12mm;
+      letter-spacing: 8px;
+    }
+
+    /* Большая буквица для первого слова */
+    .drop-cap {
+      font-family: 'Comfortaa', sans-serif;
+      font-size: 38pt;
+      font-weight: 700;
+      color: #C76E3B;
+      float: left;
+      line-height: 0.9;
+      padding: 2mm 3mm 0 0;
+      margin-top: 2mm;
+    }
+
+    .text-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .text-content p {
+      font-size: 13pt;
+      line-height: 1.7;
+      color: #3A2E1F;
+      text-align: justify;
+      letter-spacing: 0.2px;
+    }
+
+    .text-content p + p {
+      margin-top: 4mm;
+      text-indent: 6mm;
+    }
+
+    .text-content .hero-name {
+      font-weight: 700;
+      color: #C76E3B;
+    }
+
+    /* Декоративный орнамент снизу */
+    .ornament-bottom {
+      text-align: center;
+      font-size: 14pt;
+      color: #C76E3B;
+      opacity: 0.4;
+      margin-top: 10mm;
+      letter-spacing: 6px;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 6mm;
+      right: 14mm;
+      font-size: 9pt;
+      color: #B8956A;
+      font-weight: 700;
+    }
+  </style>
+<!-- styles: two-images -->
+<style>
+    /* ============================================
+       PAGE TEMPLATE: two-images
+       Две картинки рядом + короткий текст между ними
+       Лимит текста: 120 символов
+       Иллюстрации: 2× 1024×1024 (square)
+       Используется для контраста/сравнения ("до и после")
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: #FFF8E7;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      padding: 14mm 12mm 18mm 12mm;
+      display: flex;
+      flex-direction: column;
+      gap: 6mm;
+      position: relative;
+    }
+
+    /* Картинки */
+    .image-row {
+      display: flex;
+      gap: 6mm;
+      height: 75mm;
+    }
+
+    .image-block {
+      flex: 1;
+      height: 75mm;
+      overflow: hidden;
+      border-radius: 4mm;
+      background: linear-gradient(135deg, #FFE5B4, #FFDAB9);
+      position: relative;
+    }
+
+    .image-block img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .image-label {
+      position: absolute;
+      top: 4mm;
+      left: 4mm;
+      background: rgba(255, 248, 231, 0.9);
+      padding: 1.5mm 3mm;
+      border-radius: 2mm;
+      font-size: 9pt;
+      font-weight: 700;
+      color: #C76E3B;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Текст между картинками */
+    .text-between {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 8mm;
+    }
+
+    .text-between p {
+      font-size: 13pt;
+      line-height: 1.5;
+      color: #3A2E1F;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .text-between .hero-name {
+      font-weight: 700;
+      color: #C76E3B;
+    }
+
+    /* Стрелка между состояниями */
+    .arrow {
+      font-size: 20pt;
+      color: #C76E3B;
+      margin: 2mm 0;
+      opacity: 0.6;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 6mm;
+      right: 14mm;
+      font-size: 9pt;
+      color: #B8956A;
+      font-weight: 700;
+    }
+  </style>
+<!-- styles: final -->
+<style>
+    /* ============================================
+       PAGE TEMPLATE: final
+       Финальная страница: мораль + картинка
+       Лимит текста: 200 символов
+       Иллюстрация: 1024×1024 (square, по центру)
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Comfortaa';
+      src: url('https://fonts.gstatic.com/s/comfortaa/v45/1Pt_g8LJRfWJmhDAuUsSQamb1W0lwk4S4WjMDrMfJQ.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #FFF8E7 0%, #FFE5B4 100%);
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      padding: 24mm 18mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .the-end {
+      font-family: 'Comfortaa', sans-serif;
+      font-size: 22pt;
+      font-weight: 700;
+      color: #C76E3B;
+      letter-spacing: 6px;
+      margin-bottom: 14mm;
+      text-transform: uppercase;
+    }
+
+    /* Иллюстрация в круглой рамке */
+    .final-illustration {
+      width: 95mm;
+      height: 95mm;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #FFE5B4;
+      box-shadow: 0 0 0 4mm rgba(255, 255, 255, 0.6),
+                  0 0 0 5mm rgba(199, 110, 59, 0.3);
+      margin-bottom: 12mm;
+    }
+
+    .final-illustration img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Мораль */
+    .moral {
+      text-align: center;
+      max-width: 110mm;
+      margin-bottom: 8mm;
+    }
+
+    .moral p {
+      font-size: 12pt;
+      line-height: 1.6;
+      color: #3A2E1F;
+      font-style: italic;
+      letter-spacing: 0.2px;
+    }
+
+    .moral .hero-name {
+      font-weight: 700;
+      color: #C76E3B;
+      font-style: normal;
+    }
+
+    /* Декоративная подпись */
+    .signature {
+      position: absolute;
+      bottom: 14mm;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 10pt;
+      color: #B8956A;
+      letter-spacing: 2px;
+    }
+
+    .signature .heart {
+      color: #C76E3B;
+      font-size: 12pt;
+    }
+
+    /* Декоративные звёздочки */
+    .star {
+      position: absolute;
+      color: #C76E3B;
+      opacity: 0.4;
+    }
+
+    .star-1 { top: 22mm; left: 22mm; font-size: 14pt; }
+    .star-2 { top: 28mm; right: 28mm; font-size: 10pt; }
+    .star-3 { top: 100mm; left: 16mm; font-size: 12pt; }
+    .star-4 { top: 110mm; right: 18mm; font-size: 16pt; }
+  </style>
+</head>
+<body>
+<!-- page: cover -->
+
+  <div class="page">
+
+    <!-- Иллюстрация обложки (1024×1536) -->
+    <img
+      class="cover-illustration"
+      src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=1024&h=1536&fit=crop"
+      alt="cover illustration"
+      width="1024"
+      height="1536"
+    >
+
+    <div class="top-overlay"></div>
+    <div class="bottom-overlay"></div>
+
+    <!-- Декоративные элементы -->
+    <span class="decoration deco-1">✦</span>
+    <span class="decoration deco-2">✧</span>
+
+    <!-- Заголовок -->
+    <div class="title-area">
+      <div class="book-label">Сказка для тебя</div>
+      <h1 class="book-title">Маша и её страх темноты</h1>
+    </div>
+
+    <!-- Подпись -->
+    <div class="subtitle-area">
+      <div class="for-whom">для <span class="hero-name">Маши</span>, 5 лет</div>
+      <div class="book-author">My Little Stories</div>
+    </div>
+
+  </div>
+
+<!-- page: full-image-top -->
+
+  <div class="page">
+    <div class="illustration-area">
+      <img
+        src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1536&h=1024&fit=crop"
+        alt="illustration"
+        width="1536"
+        height="1024"
+      >
+    </div>
+
+    <div class="text-area">
+      <p>
+        Каждый вечер, когда мама выключала свет,
+        <span class="hero-name">Маша</span>
+        крепче прижимала к себе плюшевого мишку.
+        Темнота казалась ей огромной и страшной.
+      </p>
+    </div>
+
+    <div class="page-number">3</div>
+  </div>
+
+<!-- page: full-image-bottom -->
+
+  <div class="page">
+    <div class="text-area">
+      <p>
+        Однажды вечером
+        <span class="hero-name">Маша</span>
+        услышала тихий шорох под кроватью.
+        Сердце забилось быстро-быстро, и она зажмурилась изо всех сил.
+      </p>
+    </div>
+
+    <div class="illustration-area">
+      <img
+        src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=1536&h=1024&fit=crop"
+        alt="illustration"
+        width="1536"
+        height="1024"
+      >
+      <div class="page-number">4</div>
+    </div>
+  </div>
+
+<!-- page: full-image -->
+
+  <div class="page">
+    <img
+      class="full-illustration"
+      src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1024&h=1536&fit=crop"
+      alt="full page illustration"
+      width="1024"
+      height="1536"
+    >
+
+    <div class="caption-overlay"></div>
+
+    <div class="caption-area">
+      <p>И тогда <span class="hero-name">Маша</span> сделала глубокий вдох…</p>
+    </div>
+
+    <div class="page-number">7</div>
+  </div>
+
+<!-- page: text-only -->
+
+  <div class="page">
+
+    <div class="ornament-top">✦ ✧ ✦</div>
+
+    <div class="text-content">
+      <p>
+        <span class="drop-cap">М</span>аша лежала в кровати и думала.
+        Что если темнота — это вовсе не страшный великан,
+        а просто... тёплое одеяло, которое накрывает весь мир?
+      </p>
+      <p>
+        Ведь под одеялом так уютно. Так тихо.
+        Так спокойно. Мама всегда говорила,
+        что ночь — это время для самых добрых снов,
+        и теперь <span class="hero-name">Маша</span> начинала это понимать.
+      </p>
+    </div>
+
+    <div class="ornament-bottom">✧ ✦ ✧</div>
+
+    <div class="page-number">9</div>
+  </div>
+
+<!-- page: two-images -->
+
+  <div class="page">
+
+    <div class="image-row">
+      <div class="image-block">
+        <img
+          src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=1024&h=1024&fit=crop"
+          alt="before"
+          width="1024"
+          height="1024"
+        >
+        <div class="image-label">Было</div>
+      </div>
+
+      <div class="image-block">
+        <img
+          src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=1024&h=1024&fit=crop"
+          alt="after"
+          width="1024"
+          height="1024"
+        >
+        <div class="image-label">Стало</div>
+      </div>
+    </div>
+
+    <div class="text-between">
+      <p>
+        Раньше <span class="hero-name">Маша</span> боялась темноты.
+      </p>
+      <div class="arrow">↓</div>
+      <p>
+        Теперь — встречает её с улыбкой.
+      </p>
+    </div>
+
+    <div class="page-number">11</div>
+  </div>
+
+<!-- page: final -->
+
+  <div class="page">
+
+    <span class="star star-1">✦</span>
+    <span class="star star-2">✧</span>
+    <span class="star star-3">✧</span>
+    <span class="star star-4">✦</span>
+
+    <div class="the-end">Конец</div>
+
+    <div class="final-illustration">
+      <img
+        src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=1024&h=1024&fit=crop"
+        alt="final illustration"
+        width="1024"
+        height="1024"
+      >
+    </div>
+
+    <div class="moral">
+      <p>
+        А <span class="hero-name">Маша</span> поняла:
+        даже самые большие страхи становятся маленькими,
+        если посмотреть на них с улыбкой.
+      </p>
+    </div>
+
+    <div class="signature">
+      Сделано с <span class="heart">❤</span> специально для тебя
+    </div>
+
+  </div>
+
+</body>
+</html>

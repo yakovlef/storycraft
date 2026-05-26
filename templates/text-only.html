@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Page: text-only</title>
+  <style>
+    /* ============================================
+       PAGE TEMPLATE: text-only
+       Только текст — для развёрнутых моментов истории
+       Лимит текста: 500 символов (~200 слов)
+       Без иллюстраций
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Comfortaa';
+      src: url('https://fonts.gstatic.com/s/comfortaa/v45/1Pt_g8LJRfWJmhDAuUsSQamb1W0lwk4S4WjMDrMfJQ.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: #FFF8E7;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      padding: 30mm 18mm 18mm 18mm;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Декоративный орнамент сверху */
+    .ornament-top {
+      text-align: center;
+      font-size: 18pt;
+      color: #C76E3B;
+      opacity: 0.6;
+      margin-bottom: 12mm;
+      letter-spacing: 8px;
+    }
+
+    /* Большая буквица для первого слова */
+    .drop-cap {
+      font-family: 'Comfortaa', sans-serif;
+      font-size: 38pt;
+      font-weight: 700;
+      color: #C76E3B;
+      float: left;
+      line-height: 0.9;
+      padding: 2mm 3mm 0 0;
+      margin-top: 2mm;
+    }
+
+    .text-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .text-content p {
+      font-size: 13pt;
+      line-height: 1.7;
+      color: #3A2E1F;
+      text-align: justify;
+      letter-spacing: 0.2px;
+    }
+
+    .text-content p + p {
+      margin-top: 4mm;
+      text-indent: 6mm;
+    }
+
+    .text-content .hero-name {
+      font-weight: 700;
+      color: #C76E3B;
+    }
+
+    /* Декоративный орнамент снизу */
+    .ornament-bottom {
+      text-align: center;
+      font-size: 14pt;
+      color: #C76E3B;
+      opacity: 0.4;
+      margin-top: 10mm;
+      letter-spacing: 6px;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 6mm;
+      right: 14mm;
+      font-size: 9pt;
+      color: #B8956A;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="ornament-top">✦ ✧ ✦</div>
+
+    <div class="text-content">
+      <p>
+        <span class="drop-cap">М</span>аша лежала в кровати и думала.
+        Что если темнота — это вовсе не страшный великан,
+        а просто... тёплое одеяло, которое накрывает весь мир?
+      </p>
+      <p>
+        Ведь под одеялом так уютно. Так тихо.
+        Так спокойно. Мама всегда говорила,
+        что ночь — это время для самых добрых снов,
+        и теперь <span class="hero-name">Маша</span> начинала это понимать.
+      </p>
+    </div>
+
+    <div class="ornament-bottom">✧ ✦ ✧</div>
+
+    <div class="page-number">9</div>
+  </div>
+</body>
+</html>

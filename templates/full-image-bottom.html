@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Page: full-image-bottom</title>
+  <style>
+    /* ============================================
+       PAGE TEMPLATE: full-image-bottom
+       Текст сверху (40%) + картинка снизу (60%)
+       Лимит текста: 250 символов
+       Иллюстрация: 1536×1024 (landscape)
+       ============================================ */
+
+    @page { size: 148mm 210mm; margin: 0; }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2') format('woff2');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      src: url('https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2') format('woff2');
+      font-weight: 700;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 148mm;
+      height: 210mm;
+      font-family: 'Nunito', sans-serif;
+      background: #FFF8E7;
+      overflow: hidden;
+    }
+
+    .page {
+      width: 148mm;
+      height: 210mm;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .text-area {
+      width: 100%;
+      height: 84mm;
+      padding: 14mm 14mm 8mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .text-area p {
+      font-size: 14pt;
+      line-height: 1.5;
+      color: #3A2E1F;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .text-area .hero-name {
+      font-weight: 700;
+      color: #C76E3B;
+    }
+
+    .illustration-area {
+      width: 100%;
+      height: 126mm;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, #FFE5B4 0%, #FFDAB9 100%);
+    }
+
+    .illustration-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .illustration-area::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8mm;
+      background: linear-gradient(to top, transparent, #FFF8E7);
+      z-index: 1;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 6mm;
+      right: 14mm;
+      font-size: 9pt;
+      color: #FFF8E7;
+      font-weight: 700;
+      z-index: 2;
+      text-shadow: 0 0 2mm rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="text-area">
+      <p>
+        Однажды вечером
+        <span class="hero-name">Маша</span>
+        услышала тихий шорох под кроватью.
+        Сердце забилось быстро-быстро, и она зажмурилась изо всех сил.
+      </p>
+    </div>
+
+    <div class="illustration-area">
+      <img
+        src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=1536&h=1024&fit=crop"
+        alt="illustration"
+        width="1536"
+        height="1024"
+      >
+      <div class="page-number">4</div>
+    </div>
+  </div>
+</body>
+</html>

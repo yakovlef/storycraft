@@ -2,8 +2,10 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
 export function getTokens() {
   if (typeof window === 'undefined') return null;
-  // TODO: убрать после отладки — временный обход авторизации
-  return { accessToken: 'dev-bypass', refreshToken: 'dev-bypass' };
+  const accessToken = localStorage.getItem('accessToken');
+  const refreshToken = localStorage.getItem('refreshToken');
+  if (!accessToken || !refreshToken) return null;
+  return { accessToken, refreshToken };
 }
 
 export function setTokens(accessToken: string, refreshToken: string) {
@@ -16,23 +18,7 @@ export function clearTokens() {
   localStorage.removeItem('refreshToken');
 }
 
-// TODO: убрать после отладки — dev-bypass мок для API
-const DEV_BYPASS = true;
-const DEV_MOCKS: Record<string, unknown> = {
-  '/auth/me': { id: 'dev', email: 'dev@test.com', name: 'Dev User', avatar: null },
-  '/children': [],
-  '/templates': [],
-  '/books': [],
-};
-
 export async function fetchWithAuth(path: string, options: RequestInit = {}) {
-  if (DEV_BYPASS && options.method === undefined) {
-    const mock = DEV_MOCKS[path];
-    if (mock !== undefined) {
-      return new Response(JSON.stringify(mock), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
-  }
-
   const tokens = getTokens();
   const res = await fetch(`${API_URL}${path}`, {
     ...options,

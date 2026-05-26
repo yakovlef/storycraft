@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Page Templates — Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #2a2a2a;
+      padding: 40px 20px;
+      color: #fff;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #999;
+      margin-bottom: 40px;
+      font-size: 14px;
+    }
+
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 30px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .template-card {
+      background: #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .template-info {
+      padding: 16px 18px;
+      border-bottom: 1px solid #333;
+    }
+
+    .template-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+      font-family: 'SF Mono', Menlo, monospace;
+    }
+
+    .template-meta {
+      font-size: 12px;
+      color: #888;
+      line-height: 1.5;
+    }
+
+    .iframe-wrapper {
+      width: 100%;
+      aspect-ratio: 148 / 210; /* A5 */
+      background: #fff;
+      position: relative;
+    }
+
+    .iframe-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 148mm;
+      height: 210mm;
+      border: none;
+      transform-origin: top left;
+      transform: scale(calc(100% / 148));
+    }
+
+    .open-link {
+      display: block;
+      padding: 12px 18px;
+      background: #333;
+      color: #4a9eff;
+      text-decoration: none;
+      font-size: 13px;
+      text-align: center;
+      transition: background 0.2s;
+    }
+
+    .open-link:hover {
+      background: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Page Templates</h1>
+  <p class="subtitle">7 шаблонов страниц детской книги · Формат A5 (148×210 мм)</p>
+
+  <div class="templates-grid">
+
+    <div class="template-card">
+      <div class="template-info">
+        <div class="template-name">cover.html</div>
+        <div class="template-meta">Обложка · title до 60 симв · image 1024×1536</div>
+      </div>
+      <div class="iframe-wrapper"><iframe src="cover.html"></iframe></div>
+      <a class="open-link" href="cover.html" target="_blank">Открыть в полный размер →</a>
+    </div>
+
+    <div class="template-card">
+      <div class="template-info">
+        <div class="template-name">full-image-top.html</div>
+        <div class="template-meta">Картинка сверху + текст · text до 250 симв · image 1536×1024</div>
+      </div>
+      <div class="iframe-wrapper"><iframe src="full-image-top.html"></iframe></div>
+      <a class="open-link" href="full-image-top.html" target="_blank">Открыть в полный размер →</a>
+    </div>
+
+    <div class="template-card">
+      <div class="template-info">
+        <div class="template-name">full-image-bottom.html</div>
+        <div class="template-meta">Текст сверху + картинка · text до 250 симв · image 1536×1024</div>
+      </div>
+      <div class="iframe-wrapper"><iframe src="full-image-bottom.html"></iframe></div>
+      <a class="open-link" href="full-image-bottom.html" target="_blank">Открыть в полный размер →</a>
+    </div>
+
+    <div class="template-card">
+      <div class="template-info">
+        <div class="template-name">full-image.html</div>
+        <div class="template-meta">Полностраничная картинка + подпись · caption до 80 симв · image 1024×1536</div>
+      </div>
+      <div class="iframe-wrapper"><iframe src="full-image.html"></iframe></div>
+      <a class="open-link" href="full-image.html" target="_blank">Открыть в полный размер →</a>
+    </div>
+
+    <div class="template-card">
+      <div class="template-info">
+        <div class="template-name">text-only.html</div>
+        <div class="template-meta">Только текст с буквицей · text до 500 симв · без картинок</div>
+      </div>
+      <div class="iframe-wrapper"><iframe src="text-only.html"></iframe></div>
+      <a class="open-link" href="text-only.html" target="_blank">Открыть в полный размер →</a>
+    </div>
+
+    <div class="template-card">
+      <div class="template-info">
+        <div class="template-name">two-images.html</div>
+        <div class="template-meta">2 картинки + текст между · text до 120 симв · 2× 1024×1024</div>
+      </div>
+      <div class="iframe-wrapper"><iframe src="two-images.html"></iframe></div>
+      <a class="open-link" href="two-images.html" target="_blank">Открыть в полный размер →</a>
+    </div>
+
+    <div class="template-card">
+      <div class="template-info">
+        <div class="template-name">final.html</div>
+        <div class="template-meta">Финальная страница с моралью · text до 200 симв · image 1024×1024</div>
+      </div>
+      <div class="iframe-wrapper"><iframe src="final.html"></iframe></div>
+      <a class="open-link" href="final.html" target="_blank">Открыть в полный размер →</a>
+    </div>
+
+  </div>
+
+</body>
+</html>
