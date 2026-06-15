@@ -14,7 +14,7 @@ function CallbackHandler() {
 
     if (accessToken && refreshToken) {
       setTokens(accessToken, refreshToken);
-      router.replace('/profile');
+      router.replace('/characters');
     } else {
       router.replace('/login');
     }

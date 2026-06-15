@@ -5,9 +5,9 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
-import { ChildrenModule } from './children/children.module';
 import { S3Module } from './s3/s3.module';
-import { TemplatesModule } from './templates/templates.module';
+import { StoryTypesModule } from './story-types/story-types.module';
+import { CharactersModule } from './characters/characters.module';
 import { BooksModule } from './books/books.module';
 import { AiModule } from './ai/ai.module';
 import { GenerationModule } from './generation/generation.module';
@@ -27,8 +27,8 @@ import { GenerationModule } from './generation/generation.module';
       }),
     }),
     AuthModule,
-    ChildrenModule,
-    TemplatesModule,
+    StoryTypesModule,
+    CharactersModule,
     BooksModule,
     AiModule,
     GenerationModule,

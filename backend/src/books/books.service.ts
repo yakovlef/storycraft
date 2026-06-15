@@ -1,23 +1,38 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { S3Service } from '../s3/s3.service';
+
+export interface CreateBookDto {
+  prompt: string;
+  characterId: string;
+  storyTypeId: string;
+  language?: string;
+  ageRange?: string;
+  writingStyle?: string;
+  lengthParagraphs?: number;
+}
 
 @Injectable()
 export class BooksService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private s3: S3Service,
+  ) {}
 
   findAll(userId: string) {
     return this.prisma.book.findMany({
       where: { userId },
-      include: { template: true },
+      include: { character: true, storyType: true },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  findOne(id: string, userId: string) {
-    return this.prisma.book.findFirst({
+  async findOne(id: string, userId: string) {
+    const book = await this.prisma.book.findFirst({
       where: { id, userId },
       include: {
-        template: true,
+        character: true,
+        storyType: true,
         pages: {
           orderBy: { pageNumber: 'asc' },
           include: {
@@ -26,38 +41,69 @@ export class BooksService {
         },
       },
     });
+    if (!book) throw new NotFoundException('Book not found');
+
+    const character = book.character
+      ? {
+          ...book.character,
+          portraitUrl: book.character.portraitUrl
+            ? await this.s3.getSignedUrl(book.character.portraitUrl)
+            : null,
+        }
+      : null;
+
+    const pages = await Promise.all(
+      book.pages.map(async (page) => ({
+        ...page,
+        bookIllustrations: await Promise.all(
+          page.bookIllustrations.map(async (bi) => ({
+            ...bi,
+            illustration: {
+              ...bi.illustration,
+              imageUrl: await this.s3.getSignedUrl(bi.illustration.imageUrl),
+            },
+          })),
+        ),
+      })),
+    );
+
+    return { ...book, character, pages };
   }
 
-  async create(
-    userId: string,
-    data: { templateId: string; childName: string; style?: string },
-  ) {
-    const template = await this.prisma.template.findUnique({
-      where: { id: data.templateId },
-      include: { pages: { orderBy: { pageNumber: 'asc' } } },
-    });
-
-    if (!template || !template.isPublished) {
-      throw new NotFoundException('Template not found');
+  async create(userId: string, data: CreateBookDto) {
+    if (!data.prompt?.trim()) {
+      throw new BadRequestException('prompt is required');
     }
+
+    const [character, storyType] = await Promise.all([
+      this.prisma.character.findFirst({
+        where: { id: data.characterId, userId },
+      }),
+      this.prisma.storyType.findUnique({ where: { id: data.storyTypeId } }),
+    ]);
+
+    if (!character) throw new NotFoundException('Character not found');
+    if (!storyType) throw new NotFoundException('Story type not found');
 
     return this.prisma.book.create({
       data: {
         userId,
-        templateId: data.templateId,
-        childName: data.childName,
-        style: data.style ?? template.style,
-        pages: {
-          create: template.pages.map((p) => ({
-            pageNumber: p.pageNumber,
-          })),
-        },
+        characterId: character.id,
+        storyTypeId: storyType.id,
+        prompt: data.prompt,
+        language: data.language ?? 'ru',
+        ageRange: data.ageRange ?? '4-6',
+        writingStyle: data.writingStyle ?? 'imaginative',
+        lengthParagraphs: data.lengthParagraphs ?? 10,
       },
-      include: { pages: true },
     });
   }
 
-  delete(id: string, userId: string) {
-    return this.prisma.book.deleteMany({ where: { id, userId } });
+  async delete(id: string, userId: string) {
+    const result = await this.prisma.book.deleteMany({
+      where: { id, userId },
+    });
+    if (result.count === 0) throw new NotFoundException('Book not found');
+    return { id };
   }
 }

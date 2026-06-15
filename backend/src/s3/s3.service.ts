@@ -40,6 +40,14 @@ export class S3Service {
     return key;
   }
 
+  async download(key: string): Promise<Buffer> {
+    const response = await this.client.send(
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
+    const bytes = await response.Body!.transformToByteArray();
+    return Buffer.from(bytes);
+  }
+
   async getSignedUrl(key: string, expiresIn = 3600): Promise<string> {
     return getSignedUrl(
       this.client,

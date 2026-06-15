@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Param, Req, UseGuards } from '@nestjs/common';
-import type { Request } from 'express';
+import { Controller, Get, Param, Req, Res, UseGuards } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GenerationService } from './generation.service';
 
@@ -8,14 +8,13 @@ import { GenerationService } from './generation.service';
 export class GenerationController {
   constructor(private generationService: GenerationService) {}
 
-  @Post(':id/generate')
-  startGeneration(@Param('id') id: string, @Req() req: Request) {
+  @Get(':id/stream')
+  async stream(
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
     const user = req.user as { id: string };
-    return this.generationService.startGeneration(id, user.id);
-  }
-
-  @Get('jobs/:jobId')
-  getJobStatus(@Param('jobId') jobId: string) {
-    return this.generationService.getJobStatus(jobId);
+    await this.generationService.streamBook(id, user.id, res);
   }
 }

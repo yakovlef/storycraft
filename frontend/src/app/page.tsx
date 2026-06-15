@@ -9,7 +9,7 @@ export default function Home() {
 
   useEffect(() => {
     if (getTokens()) {
-      router.replace('/profile');
+      router.replace('/characters');
     } else {
       router.replace('/login');
     }

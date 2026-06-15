@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,74 +8,67 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  name          String?
-  avatar        String?
-  googleId      String   @unique
-  refreshToken  String?
-  role          Role     @default(USER)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String?
+  avatar       String?
+  googleId     String   @unique
+  refreshToken String?
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  children Child[]
-  books    Book[]
+  characters Character[]
+  books      Book[]
 }
 
-model Child {
-  id        String   @id @default(uuid())
-  name      String
-  age       Int?
-  gender    String?
-  interests String[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model Template {
+model Character {
   id          String   @id @default(uuid())
-  title       String
-  description String?
-  coverImage  String?
-  style       String?
-  pageCount   Int      @default(10)
-  isPublished Boolean  @default(false)
+  name        String
+  personality String
+  catchphrase String?
+  style       String
+  appearance  String
+  portraitUrl String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  pages TemplatePage[]
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   books Book[]
 }
 
-model TemplatePage {
-  id         String  @id @default(uuid())
-  pageNumber Int
-  textPrompt String
-  imagePrompt String?
-  layout     String  @default("text-left")
+model StoryType {
+  id               String   @id @default(uuid())
+  key              String   @unique
+  title            String
+  description      String
+  systemPromptHint String
+  createdAt        DateTime @default(now())
 
-  templateId String
-  template   Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
-
-  @@unique([templateId, pageNumber])
+  books Book[]
 }
 
 model Book {
-  id         String     @id @default(uuid())
-  childName  String
-  style      String?
-  status     BookStatus @default(DRAFT)
-  pdfUrl     String?
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id               String     @id @default(uuid())
+  prompt           String
+  language         String     @default("ru")
+  ageRange         String     @default("4-6")
+  writingStyle     String     @default("imaginative")
+  lengthParagraphs Int        @default(10)
+  status           BookStatus @default(DRAFT)
+  pdfUrl           String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  templateId String
-  template   Template @relation(fields: [templateId], references: [id])
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  characterId String?
+  character   Character? @relation(fields: [characterId], references: [id], onDelete: SetNull)
+  storyTypeId String?
+  storyType   StoryType? @relation(fields: [storyTypeId], references: [id], onDelete: SetNull)
+
   pages             BookPage[]
   bookIllustrations BookIllustration[]
 }

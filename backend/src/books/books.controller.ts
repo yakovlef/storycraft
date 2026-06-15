@@ -11,6 +11,7 @@ import {
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BooksService } from './books.service';
+import type { CreateBookDto } from './books.service';
 
 @Controller('books')
 @UseGuards(JwtAuthGuard)
@@ -30,10 +31,7 @@ export class BooksController {
   }
 
   @Post()
-  create(
-    @Req() req: Request,
-    @Body() body: { templateId: string; childName: string; style?: string },
-  ) {
+  create(@Req() req: Request, @Body() body: CreateBookDto) {
     const user = req.user as { id: string };
     return this.booksService.create(user.id, body);
   }
