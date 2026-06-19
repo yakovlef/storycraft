@@ -1,9 +1,10 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 
 @Injectable()
 export class RedisPubSubService implements OnModuleDestroy {
+  private readonly logger = new Logger(RedisPubSubService.name);
   private publisher: Redis;
 
   constructor(private config: ConfigService) {
@@ -11,11 +12,13 @@ export class RedisPubSubService implements OnModuleDestroy {
   }
 
   private createClient() {
-    return new Redis({
+    const client = new Redis({
       host: this.config.get('REDIS_HOST', 'localhost'),
       port: this.config.get<number>('REDIS_PORT', 6379),
       maxRetriesPerRequest: null,
     });
+    client.on('error', (err) => this.logger.error('Redis connection error', err));
+    return client;
   }
 
   async publish(channel: string, payload: unknown) {
@@ -28,7 +31,9 @@ export class RedisPubSubService implements OnModuleDestroy {
    */
   subscribe(channel: string, handler: (payload: unknown) => void) {
     const subscriber = this.createClient();
-    void subscriber.subscribe(channel);
+    subscriber.subscribe(channel).catch((err) => {
+      this.logger.error(`Redis subscribe failed for ${channel}`, err);
+    });
     subscriber.on('message', (_ch, message) => {
       try {
         handler(JSON.parse(message));

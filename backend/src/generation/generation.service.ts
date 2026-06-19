@@ -82,11 +82,8 @@ export class GenerationService {
           bookId,
           bookPageId: page.id,
           pageNumber,
-          prompt: [
-            `Children's book illustration. Scene: ${trimmed}`,
-            `The main character must look identical to the reference image (${book.character.name}).`,
-            `Style: ${book.character.style}. No text on image.`,
-          ].join(' '),
+          sceneText: trimmed,
+          characterName: book.character.name,
           style: book.character.style,
           portraitKey: book.character.portraitUrl ?? undefined,
         });

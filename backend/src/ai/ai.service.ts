@@ -8,6 +8,7 @@ const OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
 
 interface ImageOptions {
   referenceImage?: Buffer;
+  aspectRatio?: string;
 }
 
 interface OpenRouterImage {
@@ -65,6 +66,17 @@ export class AiService {
     }
   }
 
+  async describeScene(paragraph: string): Promise<string> {
+    const system = [
+      "You turn a paragraph from a children's story into a short visual brief for an illustrator.",
+      'Reply in English with one or two sentences describing only what is visible:',
+      'the characters, their action, the setting and the mood.',
+      'Do not include any quotes, dialogue, story text, letters or words meant to be drawn.',
+      'No preamble, output only the description.',
+    ].join(' ');
+    return this.generateText(system, paragraph);
+  }
+
   async generateImage(prompt: string, options: ImageOptions = {}): Promise<Buffer> {
     const userContent: Array<
       { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
@@ -89,6 +101,9 @@ export class AiService {
         model: IMAGE_MODEL,
         modalities: ['image', 'text'],
         messages: [{ role: 'user', content: userContent }],
+        ...(options.aspectRatio
+          ? { image_config: { aspect_ratio: options.aspectRatio } }
+          : {}),
       }),
     });
 
@@ -99,7 +114,12 @@ export class AiService {
 
     const data = (await res.json()) as { choices: OpenRouterChoice[] };
     const url = data.choices[0]?.message?.images?.[0]?.image_url?.url;
-    if (!url) throw new Error('Image generation returned no image');
+    if (!url) {
+      const text = data.choices[0]?.message?.content?.trim();
+      throw new Error(
+        `Image generation returned no image${text ? `: ${text}` : ''}`,
+      );
+    }
 
     const base64 = url.startsWith('data:') ? url.split(',', 2)[1] : url;
     return Buffer.from(base64, 'base64');

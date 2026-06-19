@@ -74,10 +74,15 @@ export class CharactersService {
   }
 
   async delete(id: string, userId: string) {
-    const result = await this.prisma.character.deleteMany({
+    const character = await this.prisma.character.findFirst({
       where: { id, userId },
     });
-    if (result.count === 0) throw new NotFoundException('Character not found');
+    if (!character) throw new NotFoundException('Character not found');
+
+    if (character.portraitUrl) {
+      await this.s3.delete(character.portraitUrl);
+    }
+    await this.prisma.character.delete({ where: { id } });
     return { id };
   }
 

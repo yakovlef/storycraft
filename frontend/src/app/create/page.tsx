@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { fetchWithAuth, getTokens } from '@/lib/auth';
+import { fetchWithAuth, getTokens, clearTokens } from '@/lib/auth';
 
 interface Character {
   id: string;
   name: string;
+  portraitUrl: string | null;
 }
 
 interface StoryType {
@@ -49,9 +50,16 @@ export default function CreateStoryPage() {
       return;
     }
     Promise.all([
-      fetchWithAuth('/characters').then((r) => r.json()),
-      fetchWithAuth('/story-types').then((r) => r.json()),
-    ]).then(([chars, types]: [Character[], StoryType[]]) => {
+      fetchWithAuth('/characters'),
+      fetchWithAuth('/story-types'),
+    ]).then(async ([charsRes, typesRes]) => {
+      if (!charsRes.ok || !typesRes.ok) {
+        clearTokens();
+        router.replace('/login');
+        return;
+      }
+      const chars: Character[] = await charsRes.json();
+      const types: StoryType[] = await typesRes.json();
       setCharacters(chars);
       setStoryTypes(types);
       if (chars[0]) setCharacterId(chars[0].id);
@@ -95,20 +103,36 @@ export default function CreateStoryPage() {
       </p>
 
       <form onSubmit={submit} className="space-y-6">
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">Character</span>
-          <select
-            value={characterId}
-            onChange={(e) => setCharacterId(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-800"
-          >
+        <div>
+          <span className="mb-2 block text-sm font-medium">Character</span>
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
             {characters.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCharacterId(c.id)}
+                className={`rounded-xl border p-2 text-center transition-colors ${
+                  characterId === c.id
+                    ? 'border-zinc-900 ring-2 ring-zinc-900 dark:border-zinc-100 dark:ring-zinc-100'
+                    : 'border-zinc-200 hover:border-zinc-400 dark:border-zinc-700'
+                }`}
+              >
+                {c.portraitUrl ? (
+                  <img
+                    src={c.portraitUrl}
+                    alt={c.name}
+                    className="mb-2 aspect-square w-full rounded-lg bg-zinc-100 object-cover dark:bg-zinc-800"
+                  />
+                ) : (
+                  <div className="mb-2 aspect-square w-full rounded-lg bg-zinc-100 dark:bg-zinc-800" />
+                )}
+                <span className="block truncate text-sm text-zinc-900 dark:text-zinc-100">
+                  {c.name}
+                </span>
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+        </div>
 
         <textarea
           value={prompt}

@@ -38,6 +38,18 @@ export default function CharactersPage() {
     });
   }, [router]);
 
+  async function handleDelete(id: string) {
+    if (!confirm('Delete this character? This cannot be undone.')) return;
+    const res = await fetchWithAuth(`/characters/${id}`, { method: 'DELETE' });
+    if (!res.ok) return;
+    const remaining = characters!.filter((c) => c.id !== id);
+    if (remaining.length === 0) {
+      router.replace('/welcome');
+      return;
+    }
+    setCharacters(remaining);
+  }
+
   if (!characters) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -69,6 +81,12 @@ export default function CharactersPage() {
               {c.name}
             </h2>
             <p className="text-sm text-zinc-500">{c.style}</p>
+            <button
+              onClick={() => handleDelete(c.id)}
+              className="mt-3 text-sm text-red-600 transition-colors hover:text-red-700"
+            >
+              Delete
+            </button>
           </div>
         ))}
 

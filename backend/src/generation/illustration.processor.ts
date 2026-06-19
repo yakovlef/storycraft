@@ -11,7 +11,8 @@ export interface IllustrationJobData {
   bookId: string;
   bookPageId: string;
   pageNumber: number;
-  prompt: string;
+  sceneText: string;
+  characterName: string;
   style: string;
   portraitKey?: string;
 }
@@ -30,14 +31,33 @@ export class IllustrationProcessor extends WorkerHost {
   }
 
   async process(job: Job<IllustrationJobData>) {
-    const { bookId, bookPageId, pageNumber, prompt, style, portraitKey } = job.data;
+    const { bookId, bookPageId, pageNumber, sceneText, characterName, style, portraitKey } =
+      job.data;
 
     try {
       const referenceImage = portraitKey
         ? await this.s3.download(portraitKey)
         : undefined;
 
-      const imageBuffer = await this.ai.generateImage(prompt, { referenceImage });
+      let scene = sceneText;
+      try {
+        const described = await this.ai.describeScene(sceneText);
+        if (described) scene = described;
+      } catch {
+        this.logger.warn(`Scene description failed for page ${pageNumber}, using raw text`);
+      }
+
+      const prompt = [
+        `Children's book illustration. Scene: ${scene}`,
+        `The main character must look identical to the reference image (${characterName}).`,
+        `Style: ${style}.`,
+        'IMPORTANT: a purely visual illustration with absolutely no text — no letters, words, numbers, captions, signs, labels, speech bubbles or writing of any kind anywhere in the image.',
+      ].join(' ');
+
+      const imageBuffer = await this.ai.generateImage(prompt, {
+        referenceImage,
+        aspectRatio: '16:9',
+      });
       const key = await this.s3.upload(imageBuffer, 'image/png', 'illustrations');
 
       const illustration = await this.prisma.illustration.create({
