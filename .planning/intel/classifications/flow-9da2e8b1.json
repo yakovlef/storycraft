@@ -1,0 +1,13 @@
+{
+  "source_path": "/Users/novator/Desktop/storycraft/flow/flow.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "StoryCraft — пользовательский флоу",
+  "summary": "Screen-by-screen walkthrough of the StoryCraft user journey from post-auth landing through character creation, story generation, streaming, and story finale.",
+  "scope": ["landing page", "character creation", "story creation (/create)", "story streaming (/streamingStory)", "story finale", "new character discovery", "sidebar navigation"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

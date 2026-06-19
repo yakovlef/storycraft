@@ -1,0 +1,13 @@
+{
+  "source_path": "/Users/novator/Desktop/storycraft/docs/phase-2-templates-books.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Фаза 2 — Шаблоны и книги",
+  "summary": "Technical spec for Phase 2: Prisma data models, REST API endpoints, file structure, and env config for templates and books.",
+  "scope": ["Template", "TemplatePage", "Book", "BookPage", "Templates API", "Books API", "S3 module", "RolesGuard", "frontend templates/books pages"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "MANIFEST_TYPE SPEC authoritative; content corroborates strongly (Prisma schema tables, endpoint tables, file structure, env vars, guards)."
+}

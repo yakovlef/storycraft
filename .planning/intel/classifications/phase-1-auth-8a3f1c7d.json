@@ -1,0 +1,13 @@
+{
+  "source_path": "/Users/novator/Desktop/storycraft/docs/phase-1-auth.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Фаза 1 — Пользователи и авторизация",
+  "summary": "Technical spec for Phase 1: User/Child Prisma models, Google OAuth + JWT auth endpoints, children CRUD API, and auth flow.",
+  "scope": ["User model", "Child model", "Google OAuth", "JWT tokens", "auth endpoints", "children endpoints", "Prisma schema", "backend NestJS structure", "frontend Next.js auth"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

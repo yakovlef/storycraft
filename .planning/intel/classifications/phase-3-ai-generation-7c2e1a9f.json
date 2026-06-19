@@ -1,0 +1,13 @@
+{
+  "source_path": "/Users/novator/Desktop/storycraft/docs/phase-3-ai-generation.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Фаза 3 — Генерация контента (AI)",
+  "summary": "Technical specification for AI content generation: AiService text/image methods, BullMQ generation queue, backend API endpoints, and frontend generation flow.",
+  "scope": ["AiService", "generateText", "generateImage", "gpt-4o-mini", "dall-e-3", "BullMQ generation queue", "GenerationProcessor", "GenerationService", "books generate API", "job status API", "S3 illustrations upload", "BookPage", "frontend generation UI", "OPENAI_API_KEY"],
+  "cross_refs": ["backend/.env"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

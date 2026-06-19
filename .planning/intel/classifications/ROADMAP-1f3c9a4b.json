@@ -1,0 +1,26 @@
+{
+  "source_path": "/Users/novator/Desktop/storycraft/ROADMAP.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "StoryCraft — Roadmap (MVP)",
+  "summary": "Phased MVP roadmap for StoryCraft, a children's book SaaS, covering infrastructure, auth, templates, AI generation, PDF, and payments.",
+  "scope": [
+    "monorepo (Nest.js backend, Next.js frontend)",
+    "PostgreSQL",
+    "Redis",
+    "MinIO/S3",
+    "Prisma",
+    "BullMQ",
+    "Google OAuth",
+    "JWT sessions",
+    "Templates and Books",
+    "AI generation (OpenAI gpt-4o-mini, DALL-E 3)",
+    "PDF generation (Puppeteer)",
+    "Stripe subscriptions"
+  ],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "Type assigned from MANIFEST_TYPE (authoritative); heuristic/content analysis skipped. Document is a phased roadmap/checklist, which would heuristically read as DOC, but manifest declares SPEC."
+}

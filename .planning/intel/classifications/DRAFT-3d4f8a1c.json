@@ -1,0 +1,13 @@
+{
+  "source_path": "/Users/novator/Desktop/storycraft/DRAFT.md",
+  "type": "PRD",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "DRAFT",
+  "summary": "SaaS service that generates customized children's books as PDFs for parents, covering target audience, business entities, tech stack, and infrastructure.",
+  "scope": ["children's book generation", "PDF export", "Google authentication", "users", "templates", "books", "children", "illustrations", "book pages", "subscriptions", "ratings", "referral program", "jobs queue", "Nest.js backend", "Next.js frontend", "Prisma", "PostgreSQL", "Redis", "BullMQ", "S3/MinIO storage"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

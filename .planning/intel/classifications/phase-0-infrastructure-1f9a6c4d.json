@@ -1,0 +1,13 @@
+{
+  "source_path": "/Users/novator/Desktop/storycraft/docs/phase-0-infrastructure.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Фаза 0 — Инфраструктура",
+  "summary": "Technical specification of the StoryCraft project infrastructure: stack, project structure, Docker services, environment variables, and architectural decisions.",
+  "scope": ["project structure", "tech stack", "Docker environment", "PostgreSQL", "Redis", "MinIO", "Nest.js backend", "Next.js frontend", "Prisma ORM", "BullMQ", "environment variables"],
+  "cross_refs": ["docker-compose.yml", "CLAUDE.md", "ROADMAP.md", "DRAFT.md", "docs/", "backend/prisma/schema.prisma", "backend/.env"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}
