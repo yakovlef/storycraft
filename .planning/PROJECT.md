@@ -6,7 +6,7 @@ StoryCraft is a SaaS that generates personalized, illustrated children's books d
 
 ## Core Value
 
-A parent can turn a template into a finished, personalized, illustrated children's book and download it as a PDF.
+A parent can turn a template into a finished, personalized, illustrated children's book (PDF export is the eventual delivery format, currently deferred).
 
 ## Business Context
 
@@ -34,15 +34,15 @@ A parent can turn a template into a finished, personalized, illustrated children
 
 <!-- Current scope. Remaining MVP work. -->
 
-- [ ] REQ-PDF — Render a finished book's pages to a downloadable PDF (Puppeteer → BullMQ job → S3 → download link + preview) — Phase 4
-- [ ] REQ-SUBSCRIPTION — Subscription data model (plan/status/dates) persisted via Prisma — Phase 5
-- [ ] REQ-PAYMENTS — Stripe integration (test mode) with checkout and webhook handling — Phase 5
-- [ ] REQ-ACCESS-GATING — Gate AI generation and PDF download behind an active subscription — Phase 5
+- [ ] REQ-SUBSCRIPTION — Subscription data model (plan/status/dates) persisted via Prisma — Phase 4
+- [ ] REQ-PAYMENTS — Stripe integration (test mode) with checkout and webhook handling — Phase 4
+- [ ] REQ-ACCESS-GATING — Gate AI generation behind an active subscription — Phase 4
 
 ### Out of Scope
 
 <!-- Explicit boundaries with reasoning. -->
 
+- **Deferred:** PDF generation and download (REQ-PDF — Puppeteer render → BullMQ → S3 → download link + preview). Deferred at user request (2026-06-19); not part of the current MVP scope. Still a tracked requirement (see REQUIREMENTS.md ## Deferred), to be revisited later — not abandoned.
 - Character-centric authoring (Characters with name/personality/catchphrase/appearance, multiple art styles), free-form story creation at /create with @-mentions and "Make it super", paragraph-by-paragraph streaming at /streamingStory, in-story new-character discovery, AI story editor, reactions (like/dislike/share/bookmark/print/report) — these are the confirmed **future product direction** captured in `flow/flow.md` and scheduled as a post-MVP milestone (see ROADMAP.md v2.0). Deferred so the current template-centric MVP can ship and validate monetization first.
 - Ratings for books/templates — post-MVP engagement feature; not required to validate core value.
 - Referral program — post-MVP growth feature; explicitly optional in source.
@@ -76,6 +76,7 @@ A parent can turn a template into a finished, personalized, illustrated children
 | OpenAI gpt-4o-mini + DALL-E 3 | Cost-effective text + image generation | ✓ Good — in use Phase 3 |
 | Stripe (test mode) for v1 payments | Single mature provider; Paddle deferred | — Pending — Phase 5 |
 | Defer character-centric authoring (flow.md) to v2 | Ship and validate template MVP + monetization first | — Pending — v2.0 milestone |
+| Defer PDF generation (REQ-PDF) out of current scope | User deprioritized PDF for now; focus next phase on Stripe monetization | — Pending — revisit later |
 
 ---
-*Last updated: 2026-06-19 after brownfield ingest (Phases 0–3 validated; Phases 4–5 active; flow.md captured as v2.0).*
+*Last updated: 2026-06-19 after brownfield ingest, then PDF (REQ-PDF) deferred and phases renumbered (Phases 0–3 validated; Phase 4 Stripe active; flow.md as v2.0 Phases 5–8).*

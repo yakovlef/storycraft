@@ -52,35 +52,29 @@ Source intel: `.planning/intel/` (SYNTHESIS, requirements, decisions, constraint
 
 ### Active (remaining MVP work)
 
-#### REQ-PDF — PDF generation and download
-- **Category**: PDF
-- **Phase**: Phase 4
-- **Description**: Render a READY book's pages to a PDF (Puppeteer), run the render as a BullMQ job, save the PDF to S3, and expose a download link plus a preview in the frontend.
-- **Acceptance**: A user with a READY book can generate a PDF, preview it, and download a correct file; pdfUrl is persisted on the Book.
-
 #### REQ-SUBSCRIPTION — Subscription data model
 - **Category**: BILLING
-- **Phase**: Phase 5
+- **Phase**: Phase 4
 - **Description**: A Prisma Subscription entity persists plan, status, and period dates, linked to a User.
 - **Acceptance**: A user's subscription state (plan/status/dates) is stored and queryable.
 
 #### REQ-PAYMENTS — Stripe payments (test mode)
 - **Category**: BILLING
-- **Phase**: Phase 5
+- **Phase**: Phase 4
 - **Description**: Integrate Stripe (test mode): plan selection and checkout from the frontend, and webhook handling that creates/updates subscription state on payment events.
 - **Acceptance**: A user selects a plan, completes Stripe test checkout, and the resulting webhook activates their subscription.
 
 #### REQ-ACCESS-GATING — Subscription-based access gating
 - **Category**: BILLING
-- **Phase**: Phase 5
-- **Description**: Gate AI generation and PDF download behind an active subscription.
-- **Acceptance**: A user without an active subscription is blocked from generation/download; after subscribing, access is granted.
+- **Phase**: Phase 4
+- **Description**: Gate AI generation behind an active subscription. (PDF download gating deferred with REQ-PDF.)
+- **Acceptance**: A user without an active subscription is blocked from AI generation; after subscribing, access is granted.
 
 ---
 
 ## v2 — Future product direction (from flow/flow.md)
 
-Confirmed by the user as the intended future product. Not required for v1. Scheduled as the v2.0 milestone in ROADMAP.md (Phases 6–9). IDs reserved for traceability; acceptance criteria will be refined when the milestone is planned.
+Confirmed by the user as the intended future product. Not required for v1. Scheduled as the v2.0 milestone in ROADMAP.md (Phases 5–8). IDs reserved for traceability; acceptance criteria will be refined when the milestone is planned.
 
 #### REQ-CHARACTER — Character creation
 - **Category**: AUTHORING (future)
@@ -104,6 +98,10 @@ Confirmed by the user as the intended future product. Not required for v1. Sched
 
 ---
 
+## Deferred (not in current scope)
+
+- **REQ-PDF** — PDF generation and download (Puppeteer render → BullMQ job → S3 → download link + preview). Deferred at user request (2026-06-19): not part of the current MVP scope; revisit later. Kept as a tracked requirement, not a roadmap phase.
+
 ## Out of Scope
 
 - **REQ-RATINGS** — Ratings for books/templates. Post-MVP engagement; not needed to validate core value.
@@ -124,17 +122,17 @@ Confirmed by the user as the intended future product. Not required for v1. Sched
 | REQ-BOOKS | Phase 2 | Validated |
 | REQ-STORAGE | Phase 2 | Validated |
 | REQ-AIGEN | Phase 3 | Validated |
-| REQ-PDF | Phase 4 | Active |
-| REQ-SUBSCRIPTION | Phase 5 | Active |
-| REQ-PAYMENTS | Phase 5 | Active |
-| REQ-ACCESS-GATING | Phase 5 | Active |
-| REQ-CHARACTER | Phase 6 (v2.0) | Future |
-| REQ-STORY-CREATE | Phase 7 (v2.0) | Future |
-| REQ-STORY-STREAM | Phase 8 (v2.0) | Future |
-| REQ-STORY-DISCOVERY | Phase 9 (v2.0) | Future |
-| REQ-REACTIONS | Phase 9 (v2.0) | Future |
+| REQ-SUBSCRIPTION | Phase 4 | Active |
+| REQ-PAYMENTS | Phase 4 | Active |
+| REQ-ACCESS-GATING | Phase 4 | Active |
+| REQ-CHARACTER | Phase 5 (v2.0) | Future |
+| REQ-STORY-CREATE | Phase 6 (v2.0) | Future |
+| REQ-STORY-STREAM | Phase 7 (v2.0) | Future |
+| REQ-STORY-DISCOVERY | Phase 8 (v2.0) | Future |
+| REQ-REACTIONS | Phase 8 (v2.0) | Future |
+| REQ-PDF | — | Deferred |
 | REQ-RATINGS | — | Out of Scope |
 | REQ-REFERRAL | — | Out of Scope |
 | REQ-PADDLE | — | Out of Scope |
 
-**Coverage:** All 4 active v1 requirements mapped to exactly one phase (Phase 4: 1, Phase 5: 3). All 8 validated requirements mapped to completed phases. No orphans.
+**Coverage:** All 3 active v1 requirements mapped to exactly one phase (Phase 4: 3). All 8 validated requirements mapped to completed phases. REQ-PDF deferred (no phase). No orphans.
