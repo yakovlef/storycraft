@@ -2,32 +2,32 @@
 
 ## Overview
 
-StoryCraft turns templates into personalized, illustrated children's books. The foundation (infrastructure, Google auth + child profiles, template/book management, and AI text+image generation) is already built and validated (Phases 0–3). The remaining v1 MVP monetizes the product: add Stripe subscriptions that gate AI generation (Phase 4). PDF generation/download (REQ-PDF) is deferred out of current scope (revisit later). A confirmed future milestone (v2.0) pivots toward a character-centric, streaming authoring experience described in `flow/flow.md`.
+StoryCraft turns a free-form idea plus reusable characters into a personalized, illustrated children's story that streams live. The character-centric, streaming foundation is already built and validated (Phases 0–3): infrastructure, Google auth, characters + story types, free-form story creation, and SSE streaming AI generation with async illustrations. The remaining v1 MVP monetizes the product with Stripe subscriptions that gate generation (Phase 4). Later phases add authoring polish, engagement, and PDF delivery from `flow/flow.md` (Phases 5–8).
+
+> This roadmap was reconstructed from the live codebase map (`.planning/codebase/`, 2026-06-19) after the original docs were found to describe a superseded template-centric product.
 
 ## Milestones
 
-- ✅ **v1.0 MVP Foundation** — Phases 0–3 (DONE)
-- 🚧 **v1.0 MVP Completion** — Phase 4 (in progress)
-- 📋 **v2.0 Character-Centric Authoring** — Phases 5–8 (planned, from flow/flow.md)
-
-> **Deferred:** PDF generation & download (REQ-PDF) — removed from the phase sequence at user request (2026-06-19); not abandoned, see REQUIREMENTS.md ## Deferred.
+- ✅ **v1.0 Foundation** — Phases 0–3 (DONE)
+- 🚧 **v1.0 Monetization** — Phase 4 (in progress)
+- 📋 **v2.0 Authoring & Delivery** — Phases 5–8 (planned, from flow/flow.md)
 
 ## Phases
 
 - [x] **Phase 0: Infrastructure** - Monorepo, docker-compose, Prisma, BullMQ (DONE)
-- [x] **Phase 1: Auth & Users** - Google OAuth, JWT, child profiles (DONE)
-- [x] **Phase 2: Templates & Books** - Admin templates, S3 storage, book creation flow (DONE)
-- [x] **Phase 3: AI Generation** - gpt-4o-mini text + DALL-E 3 images via BullMQ queue (DONE)
+- [x] **Phase 1: Auth & Users** - Google OAuth + JWT (DONE)
+- [x] **Phase 2: Characters & Story Types** - Character CRUD + portraits, story type catalog (DONE)
+- [x] **Phase 3: Story Creation & Streaming AI Generation** - free-form /create + SSE streaming text & async illustrations (DONE)
 - [ ] **Phase 4: Subscriptions & Payments** - Stripe subscriptions gating AI generation
-- [ ] **Phase 5: Character Creation** - Reusable characters with art styles (v2.0)
-- [ ] **Phase 6: Free-Form Story Creation** - /create with @-mentions and prompt enhancement (v2.0)
-- [ ] **Phase 7: Story Streaming** - Paragraph-by-paragraph streaming at /streamingStory (v2.0)
-- [ ] **Phase 8: Discovery, Editing & Reactions** - In-story discovery, AI editor, reactions (v2.0)
+- [ ] **Phase 5: Authoring Polish** - @-mention characters, "Make it super" prompt enhancement (v2.0)
+- [ ] **Phase 6: Reactions & Sharing** - like/dislike/share/bookmark/print/report (v2.0)
+- [ ] **Phase 7: AI Story Editor & Character Discovery** - revise finished stories, save discovered characters (v2.0)
+- [ ] **Phase 8: PDF Export & Download** - render READY books to downloadable PDFs (v2.0)
 
 ## Phase Details
 
 <details>
-<summary>✅ v1.0 MVP Foundation (Phases 0–3) — DONE</summary>
+<summary>✅ v1.0 Foundation (Phases 0–3) — DONE</summary>
 
 ### Phase 0: Infrastructure
 **Goal**: Working monorepo and local service stack.
@@ -40,102 +40,91 @@ StoryCraft turns templates into personalized, illustrated children's books. The 
 **Plans**: Complete
 
 ### Phase 1: Auth & Users
-**Goal**: Parents can sign in and manage child profiles.
+**Goal**: Parents can sign in with Google.
 **Status**: DONE
-**Requirements**: REQ-AUTH, REQ-CHILDREN
+**Requirements**: REQ-AUTH
 **Success Criteria** (validated):
   1. A user signs in with Google and stays authenticated via JWT access + refresh tokens.
-  2. /auth/me returns the current user; refresh issues new token pairs.
-  3. A user can create, edit, and delete child profiles in the UI.
-**Plans**: Complete
+  2. The refresh endpoint reissues token pairs; logout clears the stored refresh token.
 
-### Phase 2: Templates & Books
-**Goal**: Admins manage templates; parents create books from them.
+### Phase 2: Characters & Story Types
+**Goal**: Users manage reusable characters; story types are available for generation.
 **Status**: DONE
-**Requirements**: REQ-TEMPLATES, REQ-BOOKS, REQ-STORAGE
+**Requirements**: REQ-CHARACTERS, REQ-STORYTYPES, REQ-STORAGE
 **Success Criteria** (validated):
-  1. An ADMIN can CRUD templates, pages, and covers behind RolesGuard.
-  2. Published templates appear in the public catalog.
-  3. A user picks a template, sets child name + style, and a Book with pages is created.
-  4. Files (covers) upload to and serve from S3/MinIO.
-**Plans**: Complete
+  1. A user can create and list characters at `/characters`, with portraits stored in S3.
+  2. Story types are seeded and returned by `GET /story-types`.
+  3. Files (portraits, illustrations) upload to and serve from S3/MinIO via signed URLs.
 **UI hint**: yes
 
-### Phase 3: AI Generation
-**Goal**: Books are filled with AI-generated text and illustrations.
+### Phase 3: Story Creation & Streaming AI Generation
+**Goal**: Users create stories from a free-form idea and watch them generate live.
 **Status**: DONE
-**Requirements**: REQ-AIGEN
+**Requirements**: REQ-STORY-CREATE, REQ-STREAM-GEN
 **Success Criteria** (validated):
-  1. A user triggers generation on a Book via POST /books/:id/generate.
-  2. Each page receives gpt-4o-mini text and (where prompted) a DALL-E 3 image stored in S3.
-  3. Status moves DRAFT → GENERATING → READY/FAILED with a progress bar via job polling.
-**Plans**: Complete
+  1. At `/create`, a user writes a free-form prompt, picks a character + story type, sets params, and creates a Book (DRAFT).
+  2. `GET /books/:id/stream` streams paragraphs (OpenRouter gpt-4o-mini); illustrations (Gemini via OpenRouter) generate async and arrive over Redis PubSub.
+  3. Book status moves DRAFT → GENERATING → READY/FAILED, rendered live in `/stories`.
 **UI hint**: yes
 
 </details>
 
-### 🚧 v1.0 MVP Completion (In Progress)
+### 🚧 v1.0 Monetization (In Progress)
 
-**Milestone Goal:** Monetize the product via Stripe subscriptions. (PDF delivery deferred — see REQUIREMENTS.md ## Deferred.)
+**Milestone Goal:** Monetize the product via Stripe subscriptions that gate AI generation.
 
 ### Phase 4: Subscriptions & Payments
-**Goal**: A parent can subscribe via Stripe, and AI generation is gated by subscription.
+**Goal**: A parent can subscribe via Stripe, and AI story generation is gated by an active subscription.
 **Depends on**: Phase 3
 **Requirements**: REQ-SUBSCRIPTION, REQ-PAYMENTS, REQ-ACCESS-GATING
 **Success Criteria** (what must be TRUE):
   1. A user can select a plan and complete a Stripe test-mode checkout.
   2. A Stripe webhook activates/updates the user's subscription (plan, status, dates) in the database.
-  3. A user without an active subscription is blocked from AI generation.
+  3. A user without an active subscription is blocked from creating (`POST /books`) and stream-generating (`GET /books/:id/stream`) stories.
   4. After subscribing, the same user gains access to generation.
 **Plans**: TBD
 **UI hint**: yes
 
-### 📋 v2.0 Character-Centric Authoring (Planned)
+### 📋 v2.0 Authoring & Delivery (Planned)
 
-**Milestone Goal:** Pivot from template-driven books to a character-centric, free-form, streaming authoring experience (per `flow/flow.md`). Scope and acceptance refined when this milestone is planned; criteria below are directional.
+**Milestone Goal:** Add the remaining `flow/flow.md` authoring polish, engagement, and PDF delivery on top of the streaming core. Criteria below are directional; refined when each phase is planned.
 
-### Phase 5: Character Creation
-**Goal**: Users create and reuse personalized characters across stories.
+### Phase 5: Authoring Polish
+**Goal**: Richer story authoring at `/create`.
 **Depends on**: Phase 4
-**Requirements**: REQ-CHARACTER
+**Requirements**: REQ-MENTIONS, REQ-PROMPT-ENHANCE
 **Success Criteria** (what must be TRUE):
-  1. A user can create a character with name, personality, catchphrase, appearance, and an art style.
-  2. Created characters are saved and listed on a characters page for reuse.
-  3. A user can add multiple characters and start story creation from there.
+  1. A user can @-mention saved characters inline in the free-form prompt.
+  2. "Make it super" rewrites/expands the idea before generation.
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 6: Free-Form Story Creation
-**Goal**: Users author stories from a free-form idea instead of a template.
+### Phase 6: Reactions & Sharing
+**Goal**: Users react to and share finished stories.
 **Depends on**: Phase 5
-**Requirements**: REQ-STORY-CREATE
+**Requirements**: REQ-REACTIONS
 **Success Criteria** (what must be TRUE):
-  1. At /create a user enters a free-form story idea and @-mentions saved characters.
-  2. "Make it super" enhances the prompt before generation.
-  3. A user can set language, story type, reader age, writing style, and length.
-  4. Submitting generation routes the user to the streaming story view.
+  1. A user can react to a finished story (like, dislike, share, bookmark, print, report).
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 7: Story Streaming
-**Goal**: Stories appear progressively as they are written and illustrated.
+### Phase 7: AI Story Editor & Character Discovery
+**Goal**: Users revise finished stories and grow their character library from generated text.
 **Depends on**: Phase 6
-**Requirements**: REQ-STORY-STREAM
+**Requirements**: REQ-STORY-EDITOR, REQ-STORY-DISCOVERY
 **Success Criteria** (what must be TRUE):
-  1. At /streamingStory the story text streams paragraph-by-paragraph.
-  2. Illustration placeholders show progress and are replaced by finished images.
-  3. The experience replaces batch generation + polling for the new authoring flow.
+  1. A user can revise a finished story with an AI story editor.
+  2. New characters discovered in the text can be saved to the user's character library.
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 8: Discovery, Editing & Reactions
-**Goal**: Users extend their world, edit stories, and react to finished stories.
-**Depends on**: Phase 7
-**Requirements**: REQ-STORY-DISCOVERY, REQ-REACTIONS
+### Phase 8: PDF Export & Download
+**Goal**: A parent can export a finished story to a downloadable PDF.
+**Depends on**: Phase 4
+**Requirements**: REQ-PDF
 **Success Criteria** (what must be TRUE):
-  1. New characters discovered in the text can be added to the user's world.
-  2. A user can revise a finished story with an AI story editor.
-  3. A user can react to a story (like, dislike, share, bookmark, print, report).
+  1. A user can export a READY book to a PDF; `Book.pdfUrl` is persisted.
+  2. A user can preview and download the PDF from the frontend.
 **Plans**: TBD
 **UI hint**: yes
 
@@ -147,10 +136,10 @@ StoryCraft turns templates into personalized, illustrated children's books. The 
 |-------|-----------|----------------|--------|-----------|
 | 0. Infrastructure | v1.0 | -/- | Complete | (brownfield) |
 | 1. Auth & Users | v1.0 | -/- | Complete | (brownfield) |
-| 2. Templates & Books | v1.0 | -/- | Complete | (brownfield) |
-| 3. AI Generation | v1.0 | -/- | Complete | (brownfield) |
+| 2. Characters & Story Types | v1.0 | -/- | Complete | (brownfield) |
+| 3. Story Creation & Streaming Generation | v1.0 | -/- | Complete | (brownfield) |
 | 4. Subscriptions & Payments | v1.0 | 0/TBD | Not started | - |
-| 5. Character Creation | v2.0 | 0/TBD | Not started | - |
-| 6. Free-Form Story Creation | v2.0 | 0/TBD | Not started | - |
-| 7. Story Streaming | v2.0 | 0/TBD | Not started | - |
-| 8. Discovery, Editing & Reactions | v2.0 | 0/TBD | Not started | - |
+| 5. Authoring Polish | v2.0 | 0/TBD | Not started | - |
+| 6. Reactions & Sharing | v2.0 | 0/TBD | Not started | - |
+| 7. AI Story Editor & Character Discovery | v2.0 | 0/TBD | Not started | - |
+| 8. PDF Export & Download | v2.0 | 0/TBD | Not started | - |
