@@ -4,3 +4,6 @@ dist
 .env
 .env.local
 *.log
+
+# Local symlink to Open Design source (machine-local absolute path)
+design

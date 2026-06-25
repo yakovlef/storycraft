@@ -1,12 +1,20 @@
 ---
-gsd_state_version: '1.0'
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: Monetization
+current_phase: 3.1
+current_phase_name: Landing & Auth UI
 status: planning
+stopped_at: Phase 3.1 UI-SPEC approved (force-approved for brownfield design fidelity)
+last_updated: "2026-06-25T13:42:08.950Z"
+last_activity: 2026-06-25
+last_activity_desc: "Inserted Phase 3.1 (Landing & Auth UI) before Stripe: bring design/ landing into the frontend as a static page, wire sign-in to existing Google auth, restyle the personal cabinet to the new design."
 progress:
-  total_phases: 9
-  completed_phases: 4
+  total_phases: 1
+  completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 44
+  percent: 0
 ---
 
 # Project State
@@ -16,20 +24,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-19)
 
 **Core value:** A parent can turn a free-form idea plus reusable characters into a personalized, illustrated children's story that generates live, page by page.
-**Current focus:** Phase 4 — Subscriptions & Payments
+**Current focus:** Phase 3.1 — Landing & Auth UI
 
 ## Current Position
 
-Phase: 4 of 9 (Subscriptions & Payments)
+Phase: 3.1 (Landing & Auth UI) — inserted before Phase 4 (Stripe)
 Plan: 0 of TBD in current phase
 Status: Ready to discuss/plan
-Last activity: 2026-06-19 — Mapped live codebase and reconciled planning. Phases 0–3 (character-centric streaming product) confirmed built; Phase 4 (Stripe) is the next work.
+Last activity: 2026-06-25 — Inserted Phase 3.1 (Landing & Auth UI) before Stripe: bring design/ landing into the frontend as a static page, wire sign-in to existing Google auth, restyle the personal cabinet to the new design.
 
 Progress: [████░░░░░] 44% (phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
+
 - Total plans completed: 0 (Phases 0–3 are brownfield, no GSD plans tracked)
 - Average duration: -
 
@@ -62,6 +71,10 @@ None yet.
 - Original root docs (`docs/phase-*.md`, root `ROADMAP.md`, May 2026) describe a superseded template-centric product — do NOT use them for planning. `.planning/` (rebuilt 2026-06-19) is authoritative.
 - v2.0 (Phases 5–8) features are not yet built; acceptance criteria are directional until each phase is planned.
 
+### Roadmap Evolution
+
+- Phase 3.1 inserted after Phase 3: Landing & Auth UI: design/ landing as static page, wire sign-in to existing Google auth, restyle dashboard to new design (URGENT)
+
 ## Deferred Items
 
 | Category | Item | Status | Deferred At |
@@ -76,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-19
-Stopped at: Planning reconciled with live codebase; ready to discuss/plan Phase 4 (Stripe).
-Resume file: None
+Last session: 2026-06-25T13:42:08.944Z
+Stopped at: Phase 3.1 UI-SPEC approved (force-approved for brownfield design fidelity)
+Resume file: .planning/phases/03.1-landing-auth-ui/03.1-UI-SPEC.md

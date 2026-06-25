@@ -18,6 +18,7 @@ StoryCraft turns a free-form idea plus reusable characters into a personalized, 
 - [x] **Phase 1: Auth & Users** - Google OAuth + JWT (DONE)
 - [x] **Phase 2: Characters & Story Types** - Character CRUD + portraits, story type catalog (DONE)
 - [x] **Phase 3: Story Creation & Streaming AI Generation** - free-form /create + SSE streaming text & async illustrations (DONE)
+- [ ] **Phase 3.1: Landing & Auth UI** - bring design/ landing into the frontend (static), wire sign-in to existing Google auth, restyle the personal cabinet to the new design (INSERTED)
 - [ ] **Phase 4: Subscriptions & Payments** - Stripe subscriptions gating AI generation
 - [ ] **Phase 5: Authoring Polish** - @-mention characters, "Make it super" prompt enhancement (v2.0)
 - [ ] **Phase 6: Reactions & Sharing** - like/dislike/share/bookmark/print/report (v2.0)
@@ -68,6 +69,18 @@ StoryCraft turns a free-form idea plus reusable characters into a personalized, 
 **UI hint**: yes
 
 </details>
+
+### Phase 3.1: Landing & Auth UI
+**Goal**: The new design's landing is live in the frontend, sign-in works from it, and the personal cabinet matches the landing design.
+**Depends on**: Phase 3
+**Requirements**: REQ-AUTH (UI), REQ-LANDING (new — to be added to REQUIREMENTS.md at plan time)
+**Success Criteria** (what must be TRUE):
+  1. The landing from `design/landing.html` renders as a static page in the Next.js frontend (no dynamic data, no API calls).
+  2. The landing's sign-in entry point drives the existing Google OAuth flow and lands an authenticated user in the app.
+  3. The personal cabinet (dashboard) is restyled to match `design/dashboard.html` / `design/styles.css`.
+**Source design files**: design/landing.html, design/dashboard.html, design/styles.css
+**Plans**: TBD
+**UI hint**: yes
 
 ### 🚧 v1.0 Monetization (In Progress)
 
@@ -130,7 +143,7 @@ StoryCraft turns a free-form idea plus reusable characters into a personalized, 
 
 ## Progress
 
-**Execution Order:** 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
+**Execution Order:** 0 → 1 → 2 → 3 → 3.1 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -138,6 +151,7 @@ StoryCraft turns a free-form idea plus reusable characters into a personalized, 
 | 1. Auth & Users | v1.0 | -/- | Complete | (brownfield) |
 | 2. Characters & Story Types | v1.0 | -/- | Complete | (brownfield) |
 | 3. Story Creation & Streaming Generation | v1.0 | -/- | Complete | (brownfield) |
+| 3.1 Landing & Auth UI | v1.0 | 0/TBD | Not started | - |
 | 4. Subscriptions & Payments | v1.0 | 0/TBD | Not started | - |
 | 5. Authoring Polish | v2.0 | 0/TBD | Not started | - |
 | 6. Reactions & Sharing | v2.0 | 0/TBD | Not started | - |
