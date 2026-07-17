@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: Monetization
 current_phase: 3.1
 current_phase_name: landing-auth-ui
-status: executing
-stopped_at: Completed 03.1-07-PLAN.md
-last_updated: "2026-07-17T12:05:55.697Z"
+status: verifying
+stopped_at: Completed 03.1-09-PLAN.md
+last_updated: "2026-07-17T12:17:44.198Z"
 last_activity: 2026-07-17
 last_activity_desc: Phase 3.1 execution started
 progress:
   total_phases: 2
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 9
-  completed_plans: 8
-  percent: 0
+  completed_plans: 9
+  percent: 50
 ---
 
 # Project State
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 
 Phase: 3.1 (landing-auth-ui) — EXECUTING
 Plan: 9 of 9
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-07-17 — Phase 3.1 execution started
 
-Progress: [█████████░] 89% (phases complete)
+Progress: [██████████] 100% (phases complete)
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Progress: [█████████░] 89% (phases complete)
 | Phase 03.1 P08 | 20min | 2 tasks | 2 files |
 | Phase 03.1 P06 | 8min | 1 tasks | 1 files |
 | Phase 03.1 P07 | 30min | 2 tasks | 2 files |
+| Phase 03.1 P09 | 26min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: [Phase 3.1-06]: /settings Name row omitted (not blanked) when GET /auth/me returns null name, per D-06; Email always rendered, id/role never rendered
 - [Phase ?]: [Phase 3.1-07]: /characters/new restyled as a 4-step wizard (Basics/Appearance/Personality/Review) over the real Character fields; no child-profile field from design/builder.html ported
 - [Phase ?]: [Phase 3.1-07]: builder.css gets a .style-choices class (not in Task 1's original port list) to avoid JS camelCase gridTemplateColumns colliding with the child-profile grep gate's 'template' substring match
+- [Phase ?]: 03.1-09: No progress bar or PDF button anywhere on /stories or /create — GET /books has no page count and Book.pdfUrl is always null until Phase 8 (D-06)
+- [Phase ?]: 03.1-09: /stories greeting fetches GET /auth/me (Promise.all with GET /books) to source firstName, name-then-email-local-part fallback, resolving plan 01's flagged identity-source gap
 
 ### Pending Todos
 
@@ -119,6 +122,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T12:05:55.691Z
-Stopped at: Completed 03.1-07-PLAN.md
+Last session: 2026-07-17T12:17:44.192Z
+Stopped at: Completed 03.1-09-PLAN.md
 Resume file: None
