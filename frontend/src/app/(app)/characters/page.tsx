@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { fetchWithAuth, getTokens, clearTokens } from '@/lib/auth';
 
@@ -12,6 +13,17 @@ interface Character {
   style: string;
   appearance: string;
   portraitUrl: string | null;
+}
+
+/** Code-point-safe initials: never index a string by UTF-16 code unit, which
+ * returns half a surrogate pair for characters outside the BMP. */
+function getInitials(name: string): string {
+  const [firstWord, secondWord] = name.trim().split(/\s+/).filter(Boolean);
+  if (!firstWord) return '';
+  const [firstChar] = Array.from(firstWord);
+  if (!secondWord) return firstChar ?? '';
+  const [secondChar] = Array.from(secondWord);
+  return `${firstChar ?? ''}${secondChar ?? ''}`;
 }
 
 export default function CharactersPage() {
@@ -52,60 +64,79 @@ export default function CharactersPage() {
 
   if (!characters) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p>Loading...</p>
+      <div className="books-grid">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="book-card">
+            <div className="book-cover skel" />
+            <div className="book-body">
+              <div className="skel" style={{ height: 19, width: '70%', borderRadius: 6 }} />
+              <div className="skel" style={{ height: 13, width: '40%', borderRadius: 6 }} />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
-      <h1 className="mb-8 text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-        Your characters
-      </h1>
+    <>
+      <div className="greet-head">
+        <div>
+          <h2>My Characters</h2>
+          <p className="t-body-lg muted" style={{ margin: '6px 0 0' }}>
+            The reusable cast for your stories.
+          </p>
+        </div>
+        <Link className="btn btn--lg" href="/characters/new">
+          <span aria-hidden="true">＋</span> Create a character
+        </Link>
+      </div>
 
-      <div className="mb-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="books-grid">
         {characters.map((c) => (
-          <div
-            key={c.id}
-            className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-700"
-          >
-            {c.portraitUrl && (
-              <img
-                src={c.portraitUrl}
-                alt={c.name}
-                className="mb-3 aspect-square w-full rounded-xl bg-zinc-100 object-cover dark:bg-zinc-800"
-              />
-            )}
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              {c.name}
-            </h2>
-            <p className="text-sm text-zinc-500">{c.style}</p>
-            <button
-              onClick={() => handleDelete(c.id)}
-              className="mt-3 text-sm text-red-600 transition-colors hover:text-red-700"
-            >
-              Delete
-            </button>
-          </div>
+          <article key={c.id} className="book-card">
+            <div className="book-cover" style={{ background: 'var(--bg-deep)' }}>
+              {c.portraitUrl ? (
+                <img
+                  src={c.portraitUrl}
+                  alt={c.name}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              ) : (
+                <div className="avatar avatar--lg" title={c.name} aria-label={c.name}>
+                  {getInitials(c.name)}
+                </div>
+              )}
+            </div>
+            <div className="book-body">
+              <h4 className="book-title">{c.name}</h4>
+              <p className="book-meta">{c.style}</p>
+              {c.catchphrase && <p className="book-meta">&ldquo;{c.catchphrase}&rdquo;</p>}
+              <div className="book-actions">
+                <button
+                  onClick={() => handleDelete(c.id)}
+                  className="btn btn--icon btn--sm"
+                  aria-label={`Delete ${c.name}`}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
         ))}
-
-        <button
-          onClick={() => router.push('/characters/new')}
-          className="flex aspect-square items-center justify-center rounded-2xl border-2 border-dashed border-zinc-300 text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-700"
-        >
-          + Add another
-        </button>
       </div>
-
-      <div className="flex justify-center">
-        <button
-          onClick={() => router.push('/create')}
-          className="rounded-xl bg-zinc-900 px-8 py-4 text-lg font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-        >
-          Create a story
-        </button>
-      </div>
-    </div>
+    </>
   );
 }
