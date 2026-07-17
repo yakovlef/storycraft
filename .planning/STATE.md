@@ -5,12 +5,12 @@ milestone_name: Monetization
 current_phase: 3.1
 current_phase_name: Landing & Auth UI
 status: planning
-stopped_at: Phase 3.1 UI-SPEC approved (force-approved for brownfield design fidelity)
-last_updated: "2026-06-25T13:42:08.950Z"
-last_activity: 2026-06-25
-last_activity_desc: "Inserted Phase 3.1 (Landing & Auth UI) before Stripe: bring design/ landing into the frontend as a static page, wire sign-in to existing Google auth, restyle the personal cabinet to the new design."
+stopped_at: Phase 3.1 context gathered
+last_updated: "2026-07-17T10:28:40.755Z"
+last_activity: 2026-07-17
+last_activity_desc: "Revised Phase 3.1 scope to the full design/ port: landing, restyled /login, dashboard, shared nav shell across all authenticated routes, builder, and a link contract. UI-SPEC updated with a Decision Log."
 progress:
-  total_phases: 1
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 Phase: 3.1 (Landing & Auth UI) — inserted before Phase 4 (Stripe)
 Plan: 0 of TBD in current phase
 Status: Ready to discuss/plan
-Last activity: 2026-06-25 — Inserted Phase 3.1 (Landing & Auth UI) before Stripe: bring design/ landing into the frontend as a static page, wire sign-in to existing Google auth, restyle the personal cabinet to the new design.
+Last activity: 2026-07-17 — Revised Phase 3.1 scope to the full design/ port: landing, restyled /login, dashboard, shared nav shell across all authenticated routes, builder, and a link contract. UI-SPEC updated with a Decision Log.
 
 Progress: [████░░░░░] 44% (phases complete)
 
@@ -64,7 +64,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ### Pending Todos
 
-None yet.
+- Phase 3.1: `/terms` and `/privacy` are decided as real static pages, but the **copy is not decided** — product owner to supply text, or the pages ship with placeholder copy. Resolve at discuss/plan time.
 
 ### Blockers/Concerns
 
@@ -74,6 +74,7 @@ None yet.
 ### Roadmap Evolution
 
 - Phase 3.1 inserted after Phase 3: Landing & Auth UI: design/ landing as static page, wire sign-in to existing Google auth, restyle dashboard to new design (URGENT)
+- Phase 3.1 scope widened 2026-07-17 (no new milestone — the existing phase already owned this goal): + shared nav shell, + builder.html, + design pass on create/stories, + link contract. `/login` kept and restyled, reversing the 2026-06-25 decision to delete it.
 
 ## Deferred Items
 
@@ -89,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-25T13:42:08.944Z
-Stopped at: Phase 3.1 UI-SPEC approved (force-approved for brownfield design fidelity)
-Resume file: .planning/phases/03.1-landing-auth-ui/03.1-UI-SPEC.md
+Last session: 2026-07-17T10:28:40.749Z
+Stopped at: Phase 3.1 context gathered
+Resume file: .planning/phases/03.1-landing-auth-ui/03.1-CONTEXT.md
