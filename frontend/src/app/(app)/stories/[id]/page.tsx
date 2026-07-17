@@ -129,54 +129,62 @@ export default function StoryPage() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-10">
-        <p className="text-red-500">{error}</p>
+      <div className="wrap-narrow">
+        <p className="error-text">{error}</p>
       </div>
     );
   }
 
   if (!book) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p>Loading...</p>
+      <div className="wrap-narrow">
+        <div className="card" style={{ padding: 'var(--s6)' }}>
+          <div className="skel" style={{ height: 22, width: '60%', borderRadius: 6 }} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
-      <div className="mb-8 flex items-center justify-between">
+    <div className="wrap-narrow">
+      <div className="row-wrap" style={{ justifyContent: 'space-between', marginBottom: 'var(--s6)' }}>
         <div>
-          <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100">
-            {book.storyType?.title ?? 'Story'}
-          </h1>
-          {book.character && (
-            <p className="text-sm text-zinc-500">with {book.character.name}</p>
-          )}
+          <h2>{book.storyType?.title ?? 'Story'}</h2>
+          {book.character && <p className="t-caption muted">with {book.character.name}</p>}
         </div>
         {streaming && (
-          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-            Writing...
+          <span className="badge badge--gen">
+            <span className="dot" aria-hidden="true" />
+            Writing…
           </span>
         )}
       </div>
 
-      <article className="space-y-8">
+      <article style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s6)' }}>
         {pages.map((p) => (
           <div key={p.pageNumber}>
-            <p className="text-base leading-relaxed text-zinc-800 dark:text-zinc-200">
-              {p.text}
-            </p>
-            <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800">
+            <p className="t-body-lg">{p.text}</p>
+            <div
+              className="card"
+              style={{
+                marginTop: 'var(--s4)',
+                aspectRatio: '16/9',
+                overflow: 'hidden',
+                background: 'var(--bg-deep)',
+                padding: 0,
+              }}
+            >
               {p.illustrationUrl ? (
                 <img
                   src={p.illustrationUrl}
                   alt={`Illustration for paragraph ${p.pageNumber}`}
-                  className="h-full w-full object-cover"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
+              ) : p.illustrationPending ? (
+                <div className="skel" style={{ width: '100%', height: '100%' }} />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-sm text-zinc-500">
-                  {p.illustrationPending ? 'Illustrating…' : '—'}
+                <div className="center muted" style={{ width: '100%', height: '100%' }}>
+                  —
                 </div>
               )}
             </div>
@@ -185,17 +193,11 @@ export default function StoryPage() {
       </article>
 
       {done && (
-        <div className="mt-12 flex justify-center gap-3">
-          <button
-            onClick={() => router.push('/create')}
-            className="rounded-xl bg-zinc-900 px-6 py-3 text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-          >
+        <div className="row-wrap" style={{ justifyContent: 'center', marginTop: 'var(--s7)' }}>
+          <button className="btn" onClick={() => router.push('/create')}>
             Write another story
           </button>
-          <button
-            onClick={() => router.push('/characters')}
-            className="rounded-xl border border-zinc-300 px-6 py-3 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-          >
+          <button className="btn btn--secondary" onClick={() => router.push('/characters')}>
             Characters
           </button>
         </div>
