@@ -5,15 +5,15 @@ milestone_name: Monetization
 current_phase: 3.1
 current_phase_name: landing-auth-ui
 status: executing
-stopped_at: Completed 03.1-06-PLAN.md
-last_updated: "2026-07-17T11:56:47.119Z"
+stopped_at: Completed 03.1-07-PLAN.md
+last_updated: "2026-07-17T12:05:55.697Z"
 last_activity: 2026-07-17
 last_activity_desc: Phase 3.1 execution started
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 9
-  completed_plans: 7
+  completed_plans: 8
   percent: 0
 ---
 
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 ## Current Position
 
 Phase: 3.1 (landing-auth-ui) — EXECUTING
-Plan: 8 of 9
+Plan: 9 of 9
 Status: Ready to execute
 Last activity: 2026-07-17 — Phase 3.1 execution started
 
-Progress: [████████░░] 78% (phases complete)
+Progress: [█████████░] 89% (phases complete)
 
 ## Performance Metrics
 
@@ -60,6 +60,7 @@ Progress: [████████░░] 78% (phases complete)
 | Phase 03.1 P05 | 25min | 4 tasks | 4 files |
 | Phase 03.1 P08 | 20min | 2 tasks | 2 files |
 | Phase 03.1 P06 | 8min | 1 tasks | 1 files |
+| Phase 03.1 P07 | 30min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -86,6 +87,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: [Phase 3.1-05]: (app) route group shell gates chrome+children render on the /auth/me fetch resolving (not just localStorage token presence) — avoids react-hooks/set-state-in-effect and validates the bearer token server-side before painting
 - [Phase ?]: [Phase 3.1-06]: /settings avatar rendering mirrors the shell exactly (initials only, no avatar-URL <img>) to avoid a second, divergent avatar algorithm
 - [Phase ?]: [Phase 3.1-06]: /settings Name row omitted (not blanked) when GET /auth/me returns null name, per D-06; Email always rendered, id/role never rendered
+- [Phase ?]: [Phase 3.1-07]: /characters/new restyled as a 4-step wizard (Basics/Appearance/Personality/Review) over the real Character fields; no child-profile field from design/builder.html ported
+- [Phase ?]: [Phase 3.1-07]: builder.css gets a .style-choices class (not in Task 1's original port list) to avoid JS camelCase gridTemplateColumns colliding with the child-profile grep gate's 'template' substring match
 
 ### Pending Todos
 
@@ -116,6 +119,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T11:56:47.113Z
-Stopped at: Completed 03.1-06-PLAN.md
+Last session: 2026-07-17T12:05:55.691Z
+Stopped at: Completed 03.1-07-PLAN.md
 Resume file: None
