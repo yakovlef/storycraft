@@ -18,7 +18,7 @@ StoryCraft turns a free-form idea plus reusable characters into a personalized, 
 - [x] **Phase 1: Auth & Users** - Google OAuth + JWT (DONE)
 - [x] **Phase 2: Characters & Story Types** - Character CRUD + portraits, story type catalog (DONE)
 - [x] **Phase 3: Story Creation & Streaming AI Generation** - free-form /create + SSE streaming text & async illustrations (DONE)
-- [ ] **Phase 3.1: Landing & Auth UI** - bring design/ landing into the frontend (static), wire sign-in to existing Google auth, restyle the personal cabinet to the new design (INSERTED)
+- [ ] **Phase 3.1: Landing & Auth UI** - port design/ into the frontend: static landing, restyled /login on the existing Google auth, dashboard + shared nav shell across all authenticated routes, character builder, no dead links (INSERTED)
 - [ ] **Phase 4: Subscriptions & Payments** - Stripe subscriptions gating AI generation
 - [ ] **Phase 5: Authoring Polish** - @-mention characters, "Make it super" prompt enhancement (v2.0)
 - [ ] **Phase 6: Reactions & Sharing** - like/dislike/share/bookmark/print/report (v2.0)
@@ -71,14 +71,19 @@ StoryCraft turns a free-form idea plus reusable characters into a personalized, 
 </details>
 
 ### Phase 3.1: Landing & Auth UI
-**Goal**: The new design's landing is live in the frontend, sign-in works from it, and the personal cabinet matches the landing design.
+**Goal**: The `design/` mockups are live across the frontend — landing, sign-in, and the whole authenticated app share one design system and one navigation shell, with no dead links.
 **Depends on**: Phase 3
 **Requirements**: REQ-AUTH (UI), REQ-LANDING (new — to be added to REQUIREMENTS.md at plan time)
 **Success Criteria** (what must be TRUE):
-  1. The landing from `design/landing.html` renders as a static page in the Next.js frontend (no dynamic data, no API calls).
-  2. The landing's sign-in entry point drives the existing Google OAuth flow and lands an authenticated user in the app.
-  3. The personal cabinet (dashboard) is restyled to match `design/dashboard.html` / `design/styles.css`.
-**Source design files**: design/landing.html, design/dashboard.html, design/styles.css
+  1. The landing from `design/landing.html` renders as a static page at `/` (no dynamic data, no API calls).
+  2. The landing's "Log in" CTA leads to `/login`, which is restyled to the design system and drives the existing Google OAuth flow, landing an authenticated user in the app.
+  3. The personal cabinet (`/stories`, `/characters`) is restyled to match `design/dashboard.html` / `design/styles.css`.
+  4. Every authenticated route (`/characters`, `/characters/new`, `/create`, `/stories`, `/stories/[id]`) renders inside a shared shell with the dashboard sidebar + topbar, so navigation between sections is reachable from each of them.
+  5. `design/builder.html` is ported to `/characters/new`; `/create`, `/stories`, `/stories/[id]` use the design system's tokens.
+  6. No dead links remain: `/terms` and `/privacy` exist as static pages; `#about #blog #careers #press #contact #help` and the sidebar's "Upgrade plan" are removed; `#pricing` stays visible with CTAs pointing at `/login`.
+**Source design files**: design/landing.html, design/dashboard.html, design/builder.html, design/styles.css
+**Not in this phase**: design/styleguide.html, design/index.html, design/storycraft-hub.html (design-system showcase); Stripe checkout (Phase 4)
+**Design contract**: `.planning/phases/03.1-landing-auth-ui/03.1-UI-SPEC.md` (scope revised 2026-07-17)
 **Plans**: TBD
 **UI hint**: yes
 
