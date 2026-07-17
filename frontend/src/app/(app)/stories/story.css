@@ -1,0 +1,20 @@
+/* Book-cover CSS, ported from design/dashboard.html lines 8-151.
+   Scoped under .app — the (app) shell is always the ancestor of these cards.
+   Deliberately excludes the "Painting page N of M…" progress-line rule:
+   GET /books returns no page count, so that line has no data to render (D-06). */
+
+.app .cover-art { position: absolute; inset: 0; display: grid; place-items: center; }
+.app .cover-cap {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 12px 14px 14px;
+  font-family: var(--font-display); font-weight: 600; font-size: 15px;
+  line-height: 1.2; color: #fff;
+  background: linear-gradient(transparent, rgba(58,46,42,.34));
+  text-shadow: 0 1px 4px rgba(58,46,42,.35);
+}
+.app .cover--moon   { background: linear-gradient(160deg, #DCF1F9, #C7E6F4 55%, #FFE3D6); }
+.app .cover--sea    { background: linear-gradient(160deg, #6EC1E4, #49AAD4); }
+.app .cover--garden { background: linear-gradient(160deg, #DEF2E8, #BFE6D2 60%, #FFF1CC); }
+.app .cover--dragon { background: linear-gradient(160deg, #FFE3D6, #FFD166 70%); }
+.app .cover--space  { background: linear-gradient(160deg, #E7DAF0, #DCF1F9); }
+.app .cover--bear   { background: linear-gradient(160deg, #FCEFD7, #FFE3D6); }
