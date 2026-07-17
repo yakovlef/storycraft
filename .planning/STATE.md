@@ -5,15 +5,15 @@ milestone_name: Monetization
 current_phase: 3.1
 current_phase_name: landing-auth-ui
 status: executing
-stopped_at: Completed 03.1-01-PLAN.md
-last_updated: "2026-07-17T11:09:03.455Z"
+stopped_at: Completed 03.1-02-PLAN.md
+last_updated: "2026-07-17T11:15:04.729Z"
 last_activity: 2026-07-17
 last_activity_desc: Phase 3.1 execution started
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 9
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 ## Current Position
 
 Phase: 3.1 (landing-auth-ui) — EXECUTING
-Plan: 2 of 9
+Plan: 3 of 9
 Status: Ready to execute
 Last activity: 2026-07-17 — Phase 3.1 execution started
 
-Progress: [█░░░░░░░░░] 11% (phases complete)
+Progress: [██░░░░░░░░] 22% (phases complete)
 
 ## Performance Metrics
 
@@ -54,6 +54,7 @@ Progress: [█░░░░░░░░░] 11% (phases complete)
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 03.1 P01 | 12min | 2 tasks | 0 files |
+| Phase 03.1 P02 | 5min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,9 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Authoritative codebase map lives in `.planning/codebase/`.
 - [Phase ?]: identity-source: option-b - widen AuthController.getMe to return {id,email,name,avatar,role} from the User row; email-local-part fallback still required (name/avatar nullable); no downstream plan (05/06/09) yet implements the backend change - flagged gap
 - [Phase ?]: legal-copy: option-b - /terms and /privacy ship an honest not-yet-published stub with no contact link (no contact channel exists in the product); STATE.md todo for real legal copy stays open
+- [Phase ?]: storycraft.css copied byte-for-byte from design/styles.css (cp, not retype), verified via diff -q gate
+- [Phase ?]: globals.css strips zinc :root vars, @theme inline, prefers-color-scheme dark, and body override per D-07; adds prefers-reduced-motion block for .star/.floaty/.badge--gen .dot
+- [Phase ?]: layout.tsx binds Fredoka to --font-display and Nunito to --font-body via next/font/google; metadata translated to English per D-08
 
 ### Pending Todos
 
@@ -98,6 +102,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T11:09:03.448Z
-Stopped at: Completed 03.1-01-PLAN.md
+Last session: 2026-07-17T11:15:04.723Z
+Stopped at: Completed 03.1-02-PLAN.md
 Resume file: None
