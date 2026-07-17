@@ -98,7 +98,7 @@ StoryCraft turns a free-form idea plus reusable characters into a personalized, 
 **Source design files**: design/landing.html, design/dashboard.html, design/builder.html, design/styles.css
 **Not in this phase**: design/styleguide.html, design/index.html, design/storycraft-hub.html (design-system showcase); Stripe checkout (Phase 4)
 **Design contract**: `.planning/phases/03.1-landing-auth-ui/03.1-UI-SPEC.md` (scope revised 2026-07-17)
-**Plans**: 6/9 plans executed
+**Plans**: 7/9 plans executed
 Plans:
 
 - [x] 03.1-01-PLAN.md — Resolve two blocking decisions: the identity source (`GET /auth/me` returns no name/avatar) and the /terms + /privacy copy
@@ -106,7 +106,7 @@ Plans:
 - [x] 03.1-03-PLAN.md — Landing page at `/` + landing.css, with the Link Contract resolved
 - [x] 03.1-04-PLAN.md — Public routes: restyled `/login`, new `/terms` and `/privacy`
 - [x] 03.1-05-PLAN.md — Shared sidebar + topbar shell over an `(app)` route group
-- [ ] 03.1-06-PLAN.md — New `/settings`: read-only profile and the app's first logout
+- [x] 03.1-06-PLAN.md — New `/settings`: read-only profile and the app's first logout
 - [ ] 03.1-07-PLAN.md — Character builder `/characters/new` + builder.css (real Character fields)
 - [x] 03.1-08-PLAN.md — Design pass: `/characters` and `/welcome` (fabricated stats deleted)
 - [ ] 03.1-09-PLAN.md — Design pass: `/stories`, `/stories/[id]`, `/create` + story.css
@@ -197,7 +197,7 @@ Plans:
 | 1. Auth & Users | v1.0 | -/- | Complete | (brownfield) |
 | 2. Characters & Story Types | v1.0 | -/- | Complete | (brownfield) |
 | 3. Story Creation & Streaming Generation | v1.0 | -/- | Complete | (brownfield) |
-| 3.1 Landing & Auth UI | v1.0 | 6/9 | In Progress|  |
+| 3.1 Landing & Auth UI | v1.0 | 7/9 | In Progress|  |
 | 4. Subscriptions & Payments | v1.0 | 0/TBD | Not started | - |
 | 5. Authoring Polish | v2.0 | 0/TBD | Not started | - |
 | 6. Reactions & Sharing | v2.0 | 0/TBD | Not started | - |

@@ -5,15 +5,15 @@ milestone_name: Monetization
 current_phase: 3.1
 current_phase_name: landing-auth-ui
 status: executing
-stopped_at: Completed 03.1-08-PLAN.md
-last_updated: "2026-07-17T11:52:33.481Z"
+stopped_at: Completed 03.1-06-PLAN.md
+last_updated: "2026-07-17T11:56:47.119Z"
 last_activity: 2026-07-17
 last_activity_desc: Phase 3.1 execution started
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 ## Current Position
 
 Phase: 3.1 (landing-auth-ui) — EXECUTING
-Plan: 7 of 9
+Plan: 8 of 9
 Status: Ready to execute
 Last activity: 2026-07-17 — Phase 3.1 execution started
 
-Progress: [███████░░░] 67% (phases complete)
+Progress: [████████░░] 78% (phases complete)
 
 ## Performance Metrics
 
@@ -59,6 +59,7 @@ Progress: [███████░░░] 67% (phases complete)
 | Phase 03.1 P04 | 20min | 2 tasks | 3 files |
 | Phase 03.1 P05 | 25min | 4 tasks | 4 files |
 | Phase 03.1 P08 | 20min | 2 tasks | 2 files |
+| Phase 03.1 P06 | 8min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: [Phase 3.1-04]: /terms and /privacy render legal-copy option-b stub verbatim, no contact link, no clause headings
 - [Phase ?]: [Phase 3.1-05]: AuthController.getMe delegates to AuthService.getMe(userId) with explicit Prisma select (id/email/name/avatar/role) — refreshToken/googleId never leave the DB
 - [Phase ?]: [Phase 3.1-05]: (app) route group shell gates chrome+children render on the /auth/me fetch resolving (not just localStorage token presence) — avoids react-hooks/set-state-in-effect and validates the bearer token server-side before painting
+- [Phase ?]: [Phase 3.1-06]: /settings avatar rendering mirrors the shell exactly (initials only, no avatar-URL <img>) to avoid a second, divergent avatar algorithm
+- [Phase ?]: [Phase 3.1-06]: /settings Name row omitted (not blanked) when GET /auth/me returns null name, per D-06; Email always rendered, id/role never rendered
 
 ### Pending Todos
 
@@ -113,6 +116,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T11:52:33.475Z
-Stopped at: Completed 03.1-08-PLAN.md
+Last session: 2026-07-17T11:56:47.113Z
+Stopped at: Completed 03.1-06-PLAN.md
 Resume file: None
