@@ -99,6 +99,14 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ### Blockers/Concerns
 
+- **The landing (`frontend/src/app/page.tsx`) advertises the superseded child-centric product.** Accepted as debt by the product owner 2026-07-17 — recorded, not fixed. Each claim was verified false against the code:
+  - "Choose hair, skin tone, eyes and a name" — no such picker exists; the builder collects `name, personality, catchphrase, style, appearance`.
+  - "Up to 4 characters per book — siblings welcome" — `Book.characterId` is a single nullable FK. One character per book.
+  - "10,000+ families" — fabricated metric. (D-09 deleted the equivalent "80,000 families" from `/welcome`; this one survived because the UI-SPEC Copywriting Contract locked it. The planner flagged the inconsistency at plan time.)
+  - FAQ "you build your child's character from simple choices like hair, eyes and skin tone" — the builder has no photo upload at all.
+  - FAQ "it's encrypted, used only to create your book… We never sell or share your family's data" — an **unverified security and privacy claim**. Same class as the legal prose we refused to generate for `/terms` (`legal-copy: option-b`), but it shipped.
+  - **Why it got through:** D-01 forbade porting *entities, fields, and IA* from the mockups. Marketing copy is none of those, so executors treated it as part of the "visual language". D-01's wording needs widening to cover product claims before the next design port.
+
 - Original root docs (`docs/phase-*.md`, root `ROADMAP.md`, May 2026) describe a superseded template-centric product — do NOT use them for planning. `.planning/` (rebuilt 2026-06-19) is authoritative.
 - v2.0 (Phases 5–8) features are not yet built; acceptance criteria are directional until each phase is planned.
 - Phase 3.1: identity-source option-b (widen GET /auth/me) was authorized but no plan (05, 06, or 09) currently modifies backend/src/auth/auth.controller.ts to implement it - those plans as written still assume { id, email, role } only. Must add the backend task to one of them, or accept option-a-equivalent behavior, before those plans execute.
