@@ -5,14 +5,14 @@ milestone_name: Monetization
 current_phase: 3.1
 current_phase_name: Landing & Auth UI
 status: planning
-stopped_at: Phase 3.1 context gathered
-last_updated: "2026-07-17T10:28:40.755Z"
+stopped_at: Phase 3.1 planned — 9 plans, 2 decisions pending in plan 01
+last_updated: "2026-07-17T11:01:36.016Z"
 last_activity: 2026-07-17
 last_activity_desc: "Revised Phase 3.1 scope to the full design/ port: landing, restyled /login, dashboard, shared nav shell across all authenticated routes, builder, and a link contract. UI-SPEC updated with a Decision Log."
 progress:
   total_phases: 2
   completed_phases: 0
-  total_plans: 0
+  total_plans: 9
   completed_plans: 0
   percent: 0
 ---
@@ -90,6 +90,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T10:28:40.749Z
-Stopped at: Phase 3.1 context gathered
-Resume file: .planning/phases/03.1-landing-auth-ui/03.1-CONTEXT.md
+Last session: 2026-07-17T11:01:35.995Z
+Stopped at: Phase 3.1 planned — 9 plans, 2 decisions pending in plan 01
+Resume file: .planning/phases/03.1-landing-auth-ui/03.1-01-PLAN.md
