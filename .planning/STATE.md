@@ -5,15 +5,15 @@ milestone_name: Monetization
 current_phase: 3.1
 current_phase_name: landing-auth-ui
 status: executing
-stopped_at: Phase 4 context gathered
-last_updated: "2026-07-17T11:05:20.007Z"
+stopped_at: Completed 03.1-01-PLAN.md
+last_updated: "2026-07-17T11:09:03.455Z"
 last_activity: 2026-07-17
 last_activity_desc: Phase 3.1 execution started
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 9
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 ## Current Position
 
 Phase: 3.1 (landing-auth-ui) — EXECUTING
-Plan: 1 of 9
-Status: Executing Phase 3.1
+Plan: 2 of 9
+Status: Ready to execute
 Last activity: 2026-07-17 — Phase 3.1 execution started
 
-Progress: [████░░░░░] 44% (phases complete)
+Progress: [█░░░░░░░░░] 11% (phases complete)
 
 ## Performance Metrics
 
@@ -49,6 +49,11 @@ Progress: [████░░░░░] 44% (phases complete)
 | 0–3 (brownfield) | - | - | - |
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 03.1 P01 | 12min | 2 tasks | 0 files |
 
 ## Accumulated Context
 
@@ -61,6 +66,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - Generation is SSE streaming (`GET /books/:id/stream`) with async illustrations (BullMQ + Redis PubSub).
 - Stripe (test mode) chosen for v1 payments; Paddle out of scope.
 - Authoritative codebase map lives in `.planning/codebase/`.
+- [Phase ?]: identity-source: option-b - widen AuthController.getMe to return {id,email,name,avatar,role} from the User row; email-local-part fallback still required (name/avatar nullable); no downstream plan (05/06/09) yet implements the backend change - flagged gap
+- [Phase ?]: legal-copy: option-b - /terms and /privacy ship an honest not-yet-published stub with no contact link (no contact channel exists in the product); STATE.md todo for real legal copy stays open
 
 ### Pending Todos
 
@@ -70,6 +77,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 - Original root docs (`docs/phase-*.md`, root `ROADMAP.md`, May 2026) describe a superseded template-centric product — do NOT use them for planning. `.planning/` (rebuilt 2026-06-19) is authoritative.
 - v2.0 (Phases 5–8) features are not yet built; acceptance criteria are directional until each phase is planned.
+- Phase 3.1: identity-source option-b (widen GET /auth/me) was authorized but no plan (05, 06, or 09) currently modifies backend/src/auth/auth.controller.ts to implement it - those plans as written still assume { id, email, role } only. Must add the backend task to one of them, or accept option-a-equivalent behavior, before those plans execute.
 
 ### Roadmap Evolution
 
@@ -90,6 +98,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T11:05:20.000Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-subscriptions-payments/04-CONTEXT.md
+Last session: 2026-07-17T11:09:03.448Z
+Stopped at: Completed 03.1-01-PLAN.md
+Resume file: None
