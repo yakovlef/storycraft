@@ -73,7 +73,7 @@ StoryCraft turns a free-form idea plus reusable characters into a personalized, 
 ### Phase 3.1: Landing & Auth UI
 **Goal**: The `design/` mockups are live across the frontend — landing, sign-in, and the whole authenticated app share one design system and one navigation shell, with no dead links.
 **Depends on**: Phase 3
-**Requirements**: REQ-AUTH (UI), REQ-LANDING (new — to be added to REQUIREMENTS.md at plan time)
+**Requirements**: REQ-AUTH (UI), REQ-LANDING
 **Success Criteria** (what must be TRUE):
   1. The landing from `design/landing.html` renders as a static page at `/` (no dynamic data, no API calls).
   2. The landing's "Log in" CTA leads to `/login`, which is restyled to the design system and drives the existing Google OAuth flow, landing an authenticated user in the app.
