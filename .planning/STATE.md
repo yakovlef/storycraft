@@ -5,15 +5,15 @@ milestone_name: Monetization
 current_phase: 3.1
 current_phase_name: landing-auth-ui
 status: executing
-stopped_at: Completed 03.1-03-PLAN.md
-last_updated: "2026-07-17T11:26:44.905Z"
+stopped_at: Completed 03.1-04-PLAN.md
+last_updated: "2026-07-17T11:32:12.104Z"
 last_activity: 2026-07-17
 last_activity_desc: Phase 3.1 execution started
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 9
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 ## Current Position
 
 Phase: 3.1 (landing-auth-ui) — EXECUTING
-Plan: 4 of 9
+Plan: 5 of 9
 Status: Ready to execute
 Last activity: 2026-07-17 — Phase 3.1 execution started
 
-Progress: [███░░░░░░░] 33% (phases complete)
+Progress: [████░░░░░░] 44% (phases complete)
 
 ## Performance Metrics
 
@@ -56,6 +56,7 @@ Progress: [███░░░░░░░] 33% (phases complete)
 | Phase 03.1 P01 | 12min | 2 tasks | 0 files |
 | Phase 03.1 P02 | 5min | 3 tasks | 3 files |
 | Phase 03.1 P03 | 15min | 2 tasks | 2 files |
+| Phase 03.1 P04 | 20min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,8 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 - [Phase ?]: [Phase 3.1-03]: landing.css .foot-grid uses repeat(2, 1fr) — Company footer column (About/Blog/Careers/Press) removed entirely per Link Contract, leaving brand + Product + Support
 - [Phase ?]: [Phase 3.1-03]: landing nav label for #gallery renamed 'Templates' -> 'Gallery' — avoids resurrecting the superseded template-centric product's vocabulary (D-01)
 - [Phase ?]: [Phase 3.1-03]: / is now public static landing; only the getTokens() -> /characters redirect branch remains, anonymous visitors always see the landing
+- [Phase ?]: [Phase 3.1-04]: /login brand-mark SVG sized via explicit width/height attrs (40x40), not a page-scoped CSS file, since the plan forbids adding one for this route
+- [Phase ?]: [Phase 3.1-04]: /terms and /privacy render legal-copy option-b stub verbatim, no contact link, no clause headings
 
 ### Pending Todos
 
@@ -106,6 +109,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T11:26:44.897Z
-Stopped at: Completed 03.1-03-PLAN.md
+Last session: 2026-07-17T11:32:12.098Z
+Stopped at: Completed 03.1-04-PLAN.md
 Resume file: None
