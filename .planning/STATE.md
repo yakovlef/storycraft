@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Monetization
 current_phase: 3.1
-current_phase_name: Landing & Auth UI
-status: planning
-stopped_at: Phase 3.1 planned — 9 plans, 2 decisions pending in plan 01
-last_updated: "2026-07-17T11:01:36.016Z"
+current_phase_name: landing-auth-ui
+status: executing
+stopped_at: Phase 4 context gathered
+last_updated: "2026-07-17T11:05:20.007Z"
 last_activity: 2026-07-17
-last_activity_desc: "Revised Phase 3.1 scope to the full design/ port: landing, restyled /login, dashboard, shared nav shell across all authenticated routes, builder, and a link contract. UI-SPEC updated with a Decision Log."
+last_activity_desc: Phase 3.1 execution started
 progress:
   total_phases: 2
   completed_phases: 0
@@ -24,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-19)
 
 **Core value:** A parent can turn a free-form idea plus reusable characters into a personalized, illustrated children's story that generates live, page by page.
-**Current focus:** Phase 3.1 — Landing & Auth UI
+**Current focus:** Phase 3.1 — landing-auth-ui
 
 ## Current Position
 
-Phase: 3.1 (Landing & Auth UI) — inserted before Phase 4 (Stripe)
-Plan: 0 of TBD in current phase
-Status: Ready to discuss/plan
-Last activity: 2026-07-17 — Revised Phase 3.1 scope to the full design/ port: landing, restyled /login, dashboard, shared nav shell across all authenticated routes, builder, and a link contract. UI-SPEC updated with a Decision Log.
+Phase: 3.1 (landing-auth-ui) — EXECUTING
+Plan: 1 of 9
+Status: Executing Phase 3.1
+Last activity: 2026-07-17 — Phase 3.1 execution started
 
 Progress: [████░░░░░] 44% (phases complete)
 
@@ -90,6 +90,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T11:01:35.995Z
-Stopped at: Phase 3.1 planned — 9 plans, 2 decisions pending in plan 01
-Resume file: .planning/phases/03.1-landing-auth-ui/03.1-01-PLAN.md
+Last session: 2026-07-17T11:05:20.000Z
+Stopped at: Phase 4 context gathered
+Resume file: .planning/phases/04-subscriptions-payments/04-CONTEXT.md
