@@ -14,6 +14,7 @@
 .page-builder .step .step-lead { color: var(--muted); margin: 0 0 var(--s5); max-width: 56ch; }
 .page-builder .fieldset { margin-bottom: var(--s5); }
 .page-builder .fieldset > .label { margin-bottom: var(--s3); }
+.page-builder .style-choices { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 
 .page-builder .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--line); }
 

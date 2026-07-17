@@ -1,13 +1,22 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchWithAuth, getTokens } from '@/lib/auth';
+import './builder.css';
 
 const STYLES = ['watercolor', 'cartoon', 'storybook', 'pixel'] as const;
 
+const STEPS = [
+  { n: 1, label: 'Basics' },
+  { n: 2, label: 'Appearance' },
+  { n: 3, label: 'Personality' },
+  { n: 4, label: 'Review' },
+] as const;
+
 export default function NewCharacterPage() {
   const router = useRouter();
+  const [step, setStep] = useState(1);
   const [name, setName] = useState('');
   const [personality, setPersonality] = useState('');
   const [catchphrase, setCatchphrase] = useState('');
@@ -20,9 +29,7 @@ export default function NewCharacterPage() {
     if (!getTokens()) router.replace('/login');
   }, [router]);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim() || !personality.trim() || !appearance.trim()) return;
+  async function submit() {
     setSaving(true);
     setError(null);
     const res = await fetchWithAuth('/characters', {
@@ -43,108 +50,203 @@ export default function NewCharacterPage() {
     }
   }
 
+  function next() {
+    if (step === 1 && !name.trim()) {
+      setError('Please add a name to continue.');
+      return;
+    }
+    if (step === 2 && !appearance.trim()) {
+      setError('Please add an appearance description to continue.');
+      return;
+    }
+    if (step === 3 && !personality.trim()) {
+      setError('Please add a personality description to continue.');
+      return;
+    }
+    setError(null);
+    if (step === 4) {
+      void submit();
+      return;
+    }
+    setStep((s) => s + 1);
+  }
+
+  function back() {
+    setError(null);
+    setStep((s) => Math.max(1, s - 1));
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    next();
+  }
+
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="mb-2 text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-        Create your character
-      </h1>
-      <p className="mb-10 text-zinc-500">
-        Dive deeper into your stories by adding intricate details to your
-        characters.
-      </p>
+    <div className="page-builder">
+      <div className="wizhead">
+        <div className="wsteps">
+          {STEPS.map((s, i) => (
+            <Fragment key={s.n}>
+              <div className={`wstep${step === s.n ? ' is-active' : ''}${step > s.n ? ' is-done' : ''}`}>
+                <span className="num">{s.n}</span>
+                <span className="wlabel">{s.label}</span>
+              </div>
+              {i < STEPS.length - 1 && <span className="wstep-bar" />}
+            </Fragment>
+          ))}
+        </div>
+      </div>
 
-      <form onSubmit={submit} className="space-y-10">
-        <section>
-          <h2 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-            Character details
-          </h2>
-          <p className="mb-4 text-sm text-zinc-500">
-            Define your character&rsquo;s name and personality traits.
-          </p>
+      <div className="build-shell" style={{ marginTop: 'var(--s6)' }}>
+        <div className="panel-main">
+          <form onSubmit={handleSubmit}>
+            <section className={`step${step === 1 ? ' is-active' : ''}`}>
+              <h2>Let&apos;s start with the basics</h2>
+              <p className="step-lead">Tell us about your character. You can change any of this later.</p>
 
-          <div className="space-y-4">
-            <label className="block">
-              <span className="mb-1 block text-sm font-medium">Name</span>
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="What's your character's name?"
-                className="w-full rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-800"
-              />
-            </label>
+              <div className="fieldset">
+                <label className="label" htmlFor="name">Name</label>
+                <input
+                  className="input"
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="What's your character's name?"
+                  autoComplete="off"
+                />
+                {step === 1 && error && <p className="error-text">{error}</p>}
+              </div>
 
-            <label className="block">
-              <span className="mb-1 block text-sm font-medium">Personality</span>
-              <textarea
-                value={personality}
-                onChange={(e) => setPersonality(e.target.value)}
-                rows={4}
-                placeholder="Give a detailed description of their personality traits, motivations, and backstory"
-                className="w-full rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-800"
-              />
-            </label>
+              <div className="fieldset">
+                <label className="label" htmlFor="catchphrase">
+                  Catchphrase <span className="opt">(optional)</span>
+                </label>
+                <input
+                  className="input"
+                  id="catchphrase"
+                  value={catchphrase}
+                  onChange={(e) => setCatchphrase(e.target.value)}
+                  placeholder="A memorable phrase your character is known for"
+                />
+              </div>
+            </section>
 
-            <label className="block">
-              <span className="mb-1 block text-sm font-medium">Catchphrase</span>
-              <input
-                value={catchphrase}
-                onChange={(e) => setCatchphrase(e.target.value)}
-                placeholder="A memorable phrase your character is known for"
-                className="w-full rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-800"
-              />
-            </label>
-          </div>
-        </section>
+            <section className={`step${step === 2 ? ' is-active' : ''}`}>
+              <h2>Bring the character to life</h2>
+              <p className="step-lead">Pick the art style your character will be illustrated in.</p>
 
-        <section>
-          <h2 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-            Character appearance
-          </h2>
-          <p className="mb-4 text-sm text-zinc-500">
-            This will be how they are presented in stories.
-          </p>
+              <div className="fieldset">
+                <label className="label">Style</label>
+                <div className="choice-grid style-choices">
+                  {STYLES.map((s) => (
+                    <label key={s} className="choice">
+                      <input
+                        type="radio"
+                        name="style"
+                        value={s}
+                        checked={style === s}
+                        onChange={() => setStyle(s)}
+                      />
+                      <span className="tick">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </span>
+                      <span className="choice-title" style={{ textTransform: 'capitalize' }}>{s}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
 
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {STYLES.map((s) => (
+              <div className="fieldset">
+                <label className="label" htmlFor="appearance">Appearance description</label>
+                <textarea
+                  className="textarea"
+                  id="appearance"
+                  value={appearance}
+                  onChange={(e) => setAppearance(e.target.value)}
+                  placeholder="Describe their appearance, clothing and distinctive features"
+                />
+                {step === 2 && error && <p className="error-text">{error}</p>}
+              </div>
+            </section>
+
+            <section className={`step${step === 3 ? ' is-active' : ''}`}>
+              <h2>What makes them, them?</h2>
+              <p className="step-lead">Give a detailed description of their personality traits, motivations, and backstory.</p>
+
+              <div className="fieldset">
+                <label className="label" htmlFor="personality">Personality</label>
+                <textarea
+                  className="textarea"
+                  id="personality"
+                  value={personality}
+                  onChange={(e) => setPersonality(e.target.value)}
+                  placeholder="Give a detailed description of their personality traits, motivations, and backstory"
+                />
+                {step === 3 && error && <p className="error-text">{error}</p>}
+              </div>
+            </section>
+
+            <section className={`step${step === 4 ? ' is-active' : ''}`}>
+              <h2>Ready to make some magic?</h2>
+              <p className="step-lead">Here&apos;s everything we&apos;ll use to bring your character to life. Take a last look.</p>
+
+              <div className="review-grid">
+                <div className="review-item">
+                  <div className="rk">Name</div>
+                  <div className="rv">{name}</div>
+                </div>
+                {catchphrase.trim() && (
+                  <div className="review-item">
+                    <div className="rk">Catchphrase</div>
+                    <div className="rv">{catchphrase}</div>
+                  </div>
+                )}
+                <div className="review-item">
+                  <div className="rk">Style</div>
+                  <div className="rv" style={{ textTransform: 'capitalize' }}>{style}</div>
+                </div>
+                <div className="review-item">
+                  <div className="rk">Appearance</div>
+                  <div className="rv">{appearance}</div>
+                </div>
+                <div className="review-item">
+                  <div className="rk">Personality</div>
+                  <div className="rv">{personality}</div>
+                </div>
+              </div>
+              {step === 4 && error && <p className="error-text">{error}</p>}
+            </section>
+
+            <div className="nav-bar">
               <button
-                key={s}
                 type="button"
-                onClick={() => setStyle(s)}
-                className={`rounded-lg border px-3 py-3 text-sm capitalize transition-colors ${
-                  style === s
-                    ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                    : 'border-zinc-300 text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300'
-                }`}
+                className="btn btn--ghost"
+                style={{ visibility: step === 1 ? 'hidden' : 'visible' }}
+                onClick={back}
               >
-                {s}
+                ← Back
               </button>
-            ))}
+              <button type="submit" className="btn" disabled={saving}>
+                {step === 4 ? (saving ? 'Creating...' : 'Create character') : 'Next →'}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <aside className="panel-preview">
+          <div className="preview-stage">
+            <div className="pv-info">
+              <div className="pv-name">{name.trim() || 'Your character'}</div>
+              {catchphrase.trim() && <div className="pv-sub">{catchphrase}</div>}
+              <div className="pv-traits">
+                <span className="chip chip--static" style={{ textTransform: 'capitalize' }}>{style}</span>
+              </div>
+            </div>
           </div>
-
-          <label className="block">
-            <span className="mb-1 block text-sm font-medium">
-              Appearance description
-            </span>
-            <textarea
-              value={appearance}
-              onChange={(e) => setAppearance(e.target.value)}
-              rows={4}
-              placeholder="Describe their appearance, clothing and distinctive features"
-              className="w-full rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-800"
-            />
-          </label>
-        </section>
-
-        {error && <p className="text-sm text-red-500">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={saving || !name.trim() || !personality.trim() || !appearance.trim()}
-          className="w-full rounded-xl bg-zinc-900 px-8 py-4 text-lg font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-        >
-          {saving ? 'Creating...' : 'Create character'}
-        </button>
-      </form>
+        </aside>
+      </div>
     </div>
   );
 }
