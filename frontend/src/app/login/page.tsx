@@ -4,18 +4,30 @@ import { getGoogleLoginUrl } from '@/lib/auth';
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-950">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg dark:bg-zinc-900">
-        <h1 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+    <div className="center min-h-screen">
+      <div className="card card--pad-lg" style={{ width: 'min(400px, 92vw)' }}>
+        <div className="brand center" style={{ marginBottom: 'var(--s5)' }}>
+          <svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true">
+            <ellipse cx="60" cy="74" rx="34" ry="32" fill="#FF8A65" />
+            <ellipse cx="60" cy="80" rx="20" ry="18" fill="#FFF8F0" />
+            <circle cx="49" cy="68" r="5" fill="#3A2E2A" />
+            <circle cx="71" cy="68" r="5" fill="#3A2E2A" />
+            <circle cx="50.5" cy="66.5" r="1.6" fill="#fff" />
+            <circle cx="72.5" cy="66.5" r="1.6" fill="#fff" />
+            <circle cx="44" cy="78" r="4" fill="#FFB6A0" />
+            <circle cx="76" cy="78" r="4" fill="#FFB6A0" />
+            <path d="M53 79 q7 6 14 0" stroke="#3A2E2A" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+            <path d="M60 14 l5 12 13 1 -10 9 3 13 -11-7 -11 7 3-13 -10-9 13-1z" fill="#FFD166" />
+          </svg>
           StoryCraft
+        </div>
+        <h1 className="t-h2" style={{ textAlign: 'center' }}>
+          Welcome back
         </h1>
-        <p className="mb-8 text-center text-zinc-600 dark:text-zinc-400">
-          Создавайте уникальные книжки для ваших детей
+        <p className="muted t-body" style={{ textAlign: 'center', marginBottom: 'var(--s6)' }}>
+          Create unique storybooks for your children
         </p>
-        <a
-          href={getGoogleLoginUrl()}
-          className="flex w-full items-center justify-center gap-3 rounded-lg bg-zinc-900 px-4 py-3 text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-        >
+        <a href={getGoogleLoginUrl()} className="btn btn--lg btn--block">
           <svg className="h-5 w-5" viewBox="0 0 24 24">
             <path
               fill="currentColor"
@@ -34,7 +46,7 @@ export default function LoginPage() {
               d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
             />
           </svg>
-          Войти через Google
+          Continue with Google
         </a>
       </div>
     </div>
