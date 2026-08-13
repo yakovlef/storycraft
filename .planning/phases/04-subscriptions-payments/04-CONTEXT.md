@@ -32,7 +32,7 @@ This is the **same defect Phase 3.1 recorded as D-01**: `design/` was drawn for 
 - **D-01:** `#pricing` collapses to **one card** for the single real plan, with feature bullets derived from what the product actually does. Never ship a plan card that promises an unbuilt feature. The mockup's three-card grid is a visual reference for the card, not a spec for the offering.
 
 ### Plan parameters
-- **D-02:** One plan, **$12/month**, recurring — the figure from the mockup's Family tier, kept so the landing copy and Stripe agree. USD.
+- **D-02:** One plan, **$5/month**, recurring. USD. *(Amended 2026-08-13 — was $12/month, the mockup's Family-tier figure. See D-21.)*
 - **D-03:** Product + Price are created **by hand in the Stripe test Dashboard**; the backend reads `STRIPE_PRICE_ID` from `.env`. No plan table, no seeding script — this matches how every other external credential already works (`GOOGLE_CLIENT_ID`, `OPENROUTER_API_KEY`, `S3_*`).
 - **D-04:** Plan card copy states only what exists: unlimited story generation, AI illustrations, reusable characters. Exact wording is Claude's discretion (see below).
 
@@ -61,6 +61,23 @@ This is the **same defect Phase 3.1 recorded as D-01**: `design/` was drawn for 
 ### Data & migrations
 - **D-19:** `Subscription` model, linked to `User`, holding the Stripe customer + subscription identifiers, status, price id, and current period end. Exact field list is Claude's discretion.
 - **D-20:** **Prisma migrations start here.** `prisma/migrations/` does not exist — the schema was pushed with `db push`, though `prisma.config.ts` already declares a migrations path and `INTEGRATIONS.md` wrongly claims migrations exist. The planner must baseline the current schema before adding the `Subscription` migration, and must not assume the prod database (see `.planning/PROJECT.md`) is safe to reset. Decided by the product owner.
+
+### Amendments — 2026-08-13 (owner)
+
+Three scope changes decided after the original context was gathered. They widen the phase; nothing above is removed except where stated.
+
+- **D-21:** Plan price is **$5/month**, not $12. Amends D-02. The Stripe test Price, the landing `#pricing` card, and any copy that names a figure must all read $5.
+- **D-22:** **Payment history is in scope.** A `Payment` row is persisted for every Stripe invoice event and rendered as a table on `/billing`. This is new — the original context had only subscription status plus the Customer Portal button. Rejected: reading `stripe.invoices.list` live on every page view — the owner's requirement is to *record* transactions, not to proxy Stripe's copy of them, and it would put page rendering on Stripe's availability.
+- **D-23:** **Transactional email is in scope**, partially undeferring the Deferred entry below. Provider is **Resend**. Exactly one email ships: the **payment receipt**, sent on `invoice.paid` (so it covers both first payment and every renewal). Activation, cancellation, and dunning emails stay deferred.
+- **D-24:** The mail service needs a **credential-free fallback**: with no `RESEND_API_KEY` configured it logs the rendered email instead of sending, so the whole billing flow is testable without real provider credentials. Email is explicitly the low-stakes part of this phase — a mail failure must never fail a webhook, which always returns 200.
+- **D-25:** **Stripe does not send customer emails from a sandbox** — receipts for test-key payments are not delivered, only visible in the Dashboard. Our own sender is therefore the only way to verify D-23 in test mode; "Stripe will email them" is not an option here.
+
+- **D-26:** Answers RESEARCH.md Open Question 1 — a `Payment` row is written for **both** `invoice.paid` (status paid) and `invoice.payment_failed` (status failed). The owner's requirement is to record *all* transactions, and a visible failed charge is what explains a lapsed subscription to the user. D-23 is unaffected: still only the receipt email, no failure email.
+
+**API facts pinned at planning time** (verified against Stripe docs, 2026-08-13) — the planner must not follow older tutorials on these three points:
+- `subscription.current_period_end` was **removed** in API version Basil (2025-03-31). The period end lives on `subscription.items.data[0].current_period_end`.
+- `invoice.subscription` is **deprecated** → `invoice.parent.subscription_details.subscription`, guarded by `invoice.parent.type === 'subscription_details'`.
+- Signature verification needs the **unparsed** request body; the webhook route must bypass the JSON body parser.
 
 ### Claude's Discretion
 - HTTP status for the gate rejection (402 vs 403) and the error body shape the frontend keys on.
@@ -140,7 +157,7 @@ This is the **same defect Phase 3.1 recorded as D-01**: `design/` was drawn for 
 - **Gift / one-off purchases** — the mockup's $29 Gift tier is a one-time payment plus a share link. Payment mode differs from subscriptions and the share link depends on Phase 6.
 - **The features the pricing card used to promise** — print-ready PDFs (Phase 8), multi-character books (no phase; schema change), page regeneration (Phase 7), gift links (Phase 6). They can return to the plan card as each ships.
 - **Live-mode Stripe** — real keys, webhook endpoint registration on the prod server, tax/VAT. Sandbox-only is a fixed boundary of this phase.
-- **Dunning / payment-failure emails** — `invoice.payment_failed` can flip status via webhook, but there is no email infrastructure in the project at all.
+- **Dunning / payment-failure emails** — `invoice.payment_failed` still only flips status via webhook. *(Partially superseded by D-23: email infrastructure now ships in this phase, but carries the receipt email only. Failure, activation, and cancellation emails remain deferred.)*
 - **Fixing `INTEGRATIONS.md`'s false migrations claim** — codebase-map accuracy, not phase work. Worth a docs pass.
 
 </deferred>
