@@ -145,27 +145,74 @@ dialog.
 
 ## UI Considerations
 
-Applicable state considerations resolved: 14 covered, 3 backstop, 1 unresolved.
+State-coverage probe run 2026-08-13 over the eight surfaces this phase renders (E1 subscription
+status card, E2 payment history table, E3 Subscribe/Manage buttons, E4 sidebar + mobile nav,
+E5 topbar plan badge, E6 blocked-generation state, E7 landing pricing card, E8 checkout return).
+**47 applicable considerations: 31 resolved explicit, 5 resolved backstop, 11 dismissed with
+reason, 0 unresolved.**
 
-| Category | Element(s) | Status | Resolution / Reason |
-|----------|------------|--------|---------------------|
-| empty | Subscription status card | ✅ covered | Not-subscribed value renders "Not subscribed" + helper body + Subscribe CTA — see Copywriting Contract |
-| empty | Payment history table | ✅ covered | Zero rows renders "No payments yet" empty copy in place of the table, no empty `<table>` shell |
-| loading | Subscription status card | ✅ covered | `.skel` skeleton block while `GET /billing/subscription` resolves — mirrors `/settings`'s existing loading pattern verbatim |
-| loading | Payment history table | ✅ covered | 3 `.skel` skeleton rows while `GET /billing/payments` resolves — mirrors `/stories`'s existing 3-card skeleton pattern |
-| loading | Subscribe / Manage buttons | ✅ covered | `.btn--loading` class + `disabled` while the checkout/portal session request is in flight (existing pattern from `/create`'s submit button) |
-| error | Subscription status card | 🧪 backstop | `GET /billing/subscription` failure renders `.error-text` "Couldn't load your subscription. Try refreshing." in place of the card body — no retry button in scope |
-| error | Payment history table | 🧪 backstop | `GET /billing/payments` failure renders `.error-text` in place of the table — no retry button in scope |
-| error | Subscribe / Manage buttons | ✅ covered | Checkout/portal session-creation failure renders `.error-text` below the button; button re-enables (existing `/create` error-handling idiom) |
-| error | Blocked-generation state (`/create`) | ✅ covered | 402 `SUBSCRIPTION_REQUIRED` on `POST /books` replaces the entire form with the blocked-generation block (D-09) — not the existing generic `.error-text` "Failed to create story" |
-| error | Blocked-generation state (`/stories/[id]`) | ✅ covered | 402 `SUBSCRIPTION_REQUIRED` on `GET /books/:id/stream` replaces the page body with the same blocked-generation block, distinguished from `streamSse()`'s generic thrown-error path — see Implementation Notes |
-| error | Checkout return (cancel) | ✅ covered | Cancel URL renders zero error UI — `/billing` just shows whatever state already existed (D-13, "silently") |
-| populated | Payment history table | ✅ covered | One row per `Payment` record, newest first; columns Date / Amount / Status / invoice link |
-| partial | Payment history table | ⚠ unresolved | A `Payment` row with no resolvable Stripe-hosted invoice URL (edge case, e.g. a very old or malformed invoice object) has no documented fallback for the link cell — planner/executor assumption: render the row with the link cell empty/dashed rather than omitting the row |
-| overflow | Payment history table | 🧪 backstop | Table wraps in a `.pay-table-wrap` that scrolls horizontally at ≤860px rather than dropping or reflowing columns |
-| zero-one-many | Payment history table | ✅ covered | Zero → empty state (above); one/many → identical row template, no pagination in this phase's scope (all rows render) |
-| long-text | Topbar plan badge | ✅ covered | Fixed short copy ("Subscribed") — never derived from variable-length data, no truncation logic needed |
-| long-text | Landing pricing card | ✅ covered | Feature bullets are 3 fixed short strings (D-04) — no dynamic-length risk |
+### Resolved — explicit (lift into `must_haves.truths` as plain strings)
+
+- E1 empty: with no subscription the status card renders "Not subscribed", the helper body, and the Subscribe CTA — never a blank card.
+- E1 loading: a `.skel` block stands in for the card body until `GET /billing/subscription` resolves, mirroring `/settings`.
+- E1 populated: an active subscription renders "Active until {date}" and swaps the primary CTA for "Manage subscription".
+- E1 partial: an active subscription whose period end is missing or unparseable renders "Active" with no date — never "Active until Invalid Date".
+- E1 long-text: the only variable content is the formatted date in a fixed short format ("Sep 12, 2026"); no user-supplied text reaches this card.
+- E2 empty: zero payments render the "No payments yet" `.empty` block in place of the table — no empty `<table>` shell, no header row over nothing.
+- E2 loading: three `.skel` rows stand in while `GET /billing/payments` resolves, mirroring `/stories`'s existing three-card skeleton.
+- E2 populated: one row per `Payment` record, newest first, columns Date / Amount / Status / invoice link.
+- E2 partial: a payment row whose hosted invoice URL is absent still renders; the link cell renders an em dash instead of a link (owner decision — recording the transaction outweighs linking to it).
+- E2 zero-one-many: zero → the empty block; one and many use the identical row template; all rows render, no pagination in this phase.
+- E3 loading: the Subscribe / Manage button is `disabled` with the loading class while the checkout or portal session request is in flight.
+- E3 error: a failed session request renders `.error-text` beneath the button and re-enables it — the existing `/create` error idiom.
+- E3 long-text: both labels are fixed strings ("Subscribe — $5/mo", "Manage subscription"); never derived from data.
+- E4 overflow: the mobile bottom nav grows from three links + FAB to four links + FAB at the existing 22×22 icon size; labels stay single-word and the bar never scrolls horizontally.
+- E4 long-text: the nav label is the fixed string "Billing".
+- E5 empty: with no active subscription the badge does not render at all — no "not subscribed" badge is ever shown.
+- E5 loading: the badge renders only after both `/auth/me` and `GET /billing/subscription` resolve in the shell's existing `Promise.all`, so it never flashes.
+- E5 error: if the subscription fetch fails the badge does not render — it fails closed rather than asserting a plan state it cannot confirm.
+- E5 populated: an active subscription renders the `.badge.badge--tier` pill reading "Subscribed", hidden on mobile, placed before the avatar.
+- E6 loading: the blocked-generation block appears only after the 402 response; until then the existing submit/stream loading state stands (no proactive pre-check — owner decision).
+- E6 error: only a 402 carrying `code: 'SUBSCRIPTION_REQUIRED'` renders this block; every other failure keeps the existing generic `.error-text` path unchanged.
+- E6 partial: the gate rejects before any page event is emitted, so the block always replaces the whole form or page body — a half-rendered story sitting above a block state cannot occur.
+- E6 long-text: heading, body, and CTA are three fixed strings.
+- E7 error: a failed checkout request after the click re-enables the CTA and renders `.error-text` beneath it; a signed-out click cannot error — it routes to Google auth.
+- E7 populated: exactly one card renders, centered, with no "Most popular" ribbon (nothing to compare against).
+- E7 overflow: the single card is capped at 400px and centered by `.price-grid--single`; below 860px it spans the column width — covered by the existing `.price-grid` rules.
+- E7 zero-one-many: exactly one plan renders; the mockup's three-tier grid is deleted from the markup, not hidden with CSS.
+- E7 long-text: heading, price, three bullets, and CTA are all fixed strings.
+- E8 empty: the cancel return (no query params) renders whatever state already existed — no banner, no toast, no error (D-13).
+- E8 loading: with `session_id` present the page holds the existing skeleton until return-sync resolves; no separate "verifying payment" spinner is introduced.
+- E8 populated: a successful sync renders "Active until {date}" — that card is the confirmation; no success banner sits on top of it.
+
+### Resolved — backstop
+
+- statement: `GET /billing/subscription` failing renders `.error-text` "Couldn't load your subscription. Try refreshing." in place of the card body, with no retry button.
+  verification: backstop
+- statement: `GET /billing/payments` failing renders `.error-text` in place of the table, with no retry button.
+  verification: backstop
+- statement: the payment table wraps in `.pay-table-wrap`, which scrolls horizontally at ≤860px rather than dropping or reflowing columns.
+  verification: backstop
+- statement: return-sync failing leaves the page rendering whatever `GET /billing/subscription` reports plus the standard error line; the webhook remains the source of truth, so the state self-heals on reload.
+  verification: backstop
+- statement: return-sync and the webhook arriving in either order converge on one subscription, because both write through the same idempotent upsert — the page never shows two conflicting states.
+  verification: backstop
+
+### Dismissed (reason required)
+
+| Element | Category | Reason |
+|---------|----------|--------|
+| E1 status card | overflow | Holds two short fixed strings and one button; there is no content axis that can overflow. |
+| E1 status card | zero-one-many | A user has at most one subscription (`Subscription.userId` is unique) — no cardinality axis exists. |
+| E4 sidebar / mobile nav | loading | Static navigation rendered with the shell; no async data sits behind the nav item. |
+| E4 sidebar / mobile nav | error | No fetch backs the nav item, so it has no failure mode. |
+| E6 blocked state | empty | This surface *is* the empty/blocked state; there is no nested empty axis. |
+| E6 blocked state | overflow | Fixed three-element block (heading, one sentence, one button) inside `.empty`. |
+| E7 landing pricing | empty | Static marketing content with no data source — it cannot be empty. |
+| E7 landing pricing | loading | Server-rendered static markup; the only async work is the click handler, covered under E3/E7 error. |
+| E7 landing pricing | partial | Content is three fixed bullets and a fixed price — nothing can arrive partially. |
+| E8 checkout return | overflow | Introduces no new surface; it renders through the E1 status card. |
+| E8 checkout return | zero-one-many | One return per checkout, one subscription per user. |
 
 ---
 
@@ -346,11 +393,12 @@ state reads as one; a red inline sentence does not.
 when the stream fetch fails with 402/`SUBSCRIPTION_REQUIRED`. Any other stream failure keeps the
 existing generic `.error-text` rendering, unchanged.
 
-**No proactive pre-check.** Neither page calls `GET /billing/subscription` on mount to pre-empt
-the block before the user submits/streams — the gate is detected reactively from the 402 response,
-consistent with D-16 ("checked at request time") and CLAUDE.md's minimalism rule (no extra network
-round-trip to duplicate what the request itself will tell you). **Flagged as an assumption for the
-owner** — see return-message "Open decisions."
+**No proactive pre-check (owner decision, 2026-08-13).** Neither page calls
+`GET /billing/subscription` on mount to pre-empt the block before the user submits/streams — the
+gate is detected reactively from the 402 response, consistent with D-16 ("checked at request time")
+and CLAUDE.md's minimalism rule (no extra network round-trip to duplicate what the request itself
+will tell you). Accepted cost: a user without a subscription can fill the whole `/create` form
+before learning they need one.
 
 ### Landing `#pricing` (`frontend/src/app/page.tsx`)
 
@@ -396,6 +444,7 @@ async function handleSubscribeClick() {
       setSubscribing(false); // fall back silently; user can retry or navigate to /billing once signed in
     }
   } else {
+    localStorage.setItem('sc_checkout_intent', '1');
     window.location.href = getGoogleLoginUrl();
   }
 }
@@ -407,11 +456,20 @@ is unchanged from 03.1. Flagged explicitly here (and in the Decision Log below) 
 read as scope creep against 03.1's "no `useEffect` data fetches, no dynamic state beyond the
 mobile toggle" rule — D-05 is the phase-4 decision that authorizes this one exception.
 
-A signed-out visitor who clicks Subscribe is sent through the existing Google OAuth flow
-(`getGoogleLoginUrl()`, unchanged) and lands wherever `/auth/callback` already routes them today
-(currently `/stories`) — **not** automatically resumed into checkout. They click Subscribe again
-from `/billing` or the landing. **Flagged as an assumption for the owner** — see return-message
-"Open decisions."
+**Signed-out visitor — checkout resumes after login (owner decision, 2026-08-13).** Clicking
+Subscribe while signed out writes a `sc_checkout_intent` flag to `localStorage` and sends the
+visitor through the existing Google OAuth flow (`getGoogleLoginUrl()`, unchanged — no OAuth
+`state` plumbing, no new backend param). `/auth/callback` already runs as a client component after
+storing tokens: it reads the flag, **clears it immediately** (so a stale flag can never hijack a
+later login), and, if set, posts `/billing/checkout` and redirects to the returned Stripe URL
+instead of its normal destination.
+
+Failure paths are silent, never dead ends:
+- checkout request fails → land on `/billing` (the visitor sees the status card and can retry)
+- flag absent → `/auth/callback` behaves exactly as it does today
+
+The flag is a one-shot intent marker, not session state — it is written immediately before the
+OAuth redirect and deleted on the first read.
 
 ---
 
@@ -423,6 +481,10 @@ from `/billing` or the landing. **Flagged as an assumption for the owner** — s
 | 2026-08-13 | Topbar plan badge (`.badge--tier`) returns, active-only, driven by real subscription status | 03.1 D-06 (removed the badge for having no data behind it) |
 | 2026-08-13 | Landing `#pricing` collapses to one real $5/mo card; sub-headline copy changed (no free tier exists) | 03.1's original 3-card pricing markup (visual reference only, never shipped as product fact per 03.1 D-01) |
 | 2026-08-13 | Landing pricing CTA becomes a small client-side handler (checkout or OAuth branch), the landing's one deliberate exception to "static page, no dynamic state" | 03.1's landing "static constraint" (Implementation Note 3) — narrowly, for this one button only, per phase-4 D-05 |
+| 2026-08-13 (owner) | A signed-out Subscribe click resumes into Stripe Checkout after Google auth, via a one-shot `sc_checkout_intent` flag read and cleared by `/auth/callback` | The researcher's assumption that the visitor would simply land on `/stories` and click again |
+| 2026-08-13 (owner) | `/create` and `/stories/[id]` detect the gate reactively from the 402 — no proactive `GET /billing/subscription` on mount | Confirms the researcher's assumption; accepted cost is a filled-in form that then blocks |
+| 2026-08-13 (owner) | A payment with no hosted invoice URL renders its row with an em dash in the link cell, never omits the row | Resolves the one `partial` consideration the researcher left unresolved |
+| 2026-08-13 (owner) | Plan name is "StoryCraft Plan"; topbar badge reads "Subscribed" | Confirms the researcher's copy proposal over the mockup's "Family plan" |
 
 ---
 
