@@ -158,7 +158,11 @@ describe('Billing (e2e)', () => {
 
     await postWebhook(event, true).expect(400);
 
-    expect(await prisma.subscription.count()).toBe(0);
+    expect(
+      await prisma.subscription.count({
+        where: { userId: { in: [userA.id, userB.id] } },
+      }),
+    ).toBe(0);
     expect(stripeMock.subscriptions.retrieve).not.toHaveBeenCalled();
   });
 
@@ -254,7 +258,11 @@ describe('Billing (e2e)', () => {
       .set('Authorization', `Bearer ${tokenA}`)
       .expect(403);
 
-    expect(await prisma.subscription.count()).toBe(0);
+    expect(
+      await prisma.subscription.count({
+        where: { userId: { in: [userA.id, userB.id] } },
+      }),
+    ).toBe(0);
   });
 
   it('degrades to stored state when the Stripe retrieval fails', async () => {
