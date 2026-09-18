@@ -125,3 +125,8 @@
   .page-landing .step-num { right: calc(50% - 50px); }
   .page-landing .foot-grid { grid-template-columns: 1fr; }
 }
+
+.page-landing .price-grid--single {
+  grid-template-columns: minmax(0, 400px);
+  justify-content: center;
+}

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { fetchWithAuth, getTokens } from '@/lib/auth';
-import { streamSse } from '@/lib/sse';
+import Link from 'next/link';
+import { SseError, streamSse } from '@/lib/sse';
 
 interface BookIllustration {
   id: string;
@@ -42,6 +43,7 @@ export default function StoryPage() {
   const [streaming, setStreaming] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const streamStartedRef = useRef(false);
 
   useEffect(() => {
@@ -118,7 +120,15 @@ export default function StoryPage() {
           }
         }
       } catch (e) {
-        if (!ac.signal.aborted) setError(String(e));
+        if (
+          e instanceof SseError &&
+          e.status === 402 &&
+          e.code === 'SUBSCRIPTION_REQUIRED'
+        ) {
+          setBlocked(true);
+        } else if (!ac.signal.aborted) {
+          setError(String(e));
+        }
       } finally {
         setStreaming(false);
       }
@@ -126,6 +136,22 @@ export default function StoryPage() {
 
     return () => ac.abort();
   }, [book, bookId]);
+
+  if (blocked) {
+    return (
+      <div className="wrap-narrow">
+        <div className="empty">
+          <h3>Subscription required</h3>
+          <p className="t-body-lg muted">
+            You need an active subscription to create and generate stories.
+          </p>
+          <Link className="btn btn--lg" href="/billing" style={{ marginTop: 'var(--s5)' }}>
+            Go to Billing
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (error) {
     return (

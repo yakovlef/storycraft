@@ -73,6 +73,7 @@ export default function CreateStoryPage() {
   const [showOptions, setShowOptions] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     if (!getTokens()) {
@@ -118,6 +119,20 @@ export default function CreateStoryPage() {
       const book = await res.json();
       router.push(`/stories/${book.id}`);
     } else {
+      let code: string | undefined;
+      try {
+        const body = (await res.json()) as { code?: string };
+        code = body?.code;
+      } catch {
+        code = undefined;
+      }
+
+      if (res.status === 402 && code === 'SUBSCRIPTION_REQUIRED') {
+        setBlocked(true);
+        setSubmitting(false);
+        return;
+      }
+
       setError('Failed to create story');
       setSubmitting(false);
     }
@@ -130,6 +145,17 @@ export default function CreateStoryPage() {
         Every great story starts from a little idea.
       </p>
 
+      {blocked ? (
+        <div className="empty">
+          <h3>Subscription required</h3>
+          <p className="t-body-lg muted">
+            You need an active subscription to create and generate stories.
+          </p>
+          <Link className="btn btn--lg" href="/billing" style={{ marginTop: 'var(--s5)' }}>
+            Go to Billing
+          </Link>
+        </div>
+      ) : (
       <form onSubmit={submit} className="stack">
         <div className="field">
           <span className="label">Character</span>
@@ -297,6 +323,7 @@ export default function CreateStoryPage() {
           {submitting ? 'Starting...' : 'Generate story'}
         </button>
       </form>
+      )}
     </div>
   );
 }

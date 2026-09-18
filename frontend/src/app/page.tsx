@@ -1,13 +1,38 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { getTokens } from '@/lib/auth';
+import { fetchWithAuth, getGoogleLoginUrl, getTokens } from '@/lib/auth';
 import './landing.css';
 
 export default function Home() {
   const router = useRouter();
+  const [subscribing, setSubscribing] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  async function handleSubscribeClick() {
+    if (!getTokens()) {
+      // One-shot marker: the callback deletes it on read, so an abandoned flow
+      // can never redirect a later, unrelated login into a payment page.
+      localStorage.setItem('sc_checkout_intent', '1');
+      window.location.href = getGoogleLoginUrl();
+      return;
+    }
+
+    setSubscribing(true);
+    setCheckoutError(null);
+    try {
+      // No body: the server reads the price from its own configuration.
+      const res = await fetchWithAuth('/billing/checkout', { method: 'POST' });
+      if (!res.ok) throw new Error('checkout failed');
+      const { url } = (await res.json()) as { url: string };
+      window.location.href = url;
+    } catch {
+      setSubscribing(false);
+      setCheckoutError("Couldn't start checkout. Try again.");
+    }
+  }
 
   useEffect(() => {
     if (getTokens()) {
@@ -407,61 +432,29 @@ export default function Home() {
             <div className="section-head">
               <p className="eyebrow">Pricing</p>
               <h2 className="balance">Simple pricing, no surprises</h2>
-              <p className="t-body-lg muted pretty">Start free and only pay when you love your book.</p>
+              <p className="t-body-lg muted pretty">One plan. Everything unlocked.</p>
             </div>
 
-            <div className="grid price-grid">
-              {/* Free Trial */}
-              <article className="card price-card">
-                <h3 className="t-h4">Free Trial</h3>
-                <p className="muted t-caption" style={{ margin: '4px 0 var(--s4)' }}>See the magic before you commit.</p>
-                <div className="price-amt">$0</div>
+            <div className="grid price-grid price-grid--single">
+              <article className="card card--float price-card">
+                <h3 className="t-h4">StoryCraft Plan</h3>
+                <p className="muted t-caption" style={{ margin: '4px 0 var(--s4)' }}>Everything you need to make bedtime magic.</p>
+                <div className="price-amt">$5<small>/mo</small></div>
                 <ul className="feat-list">
-                  <li><span className="ck" aria-hidden="true">✓</span> Build a full personalized character</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Preview the first 5 pages</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Try any illustration style</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Watermarked preview PDF</li>
+                  <li><span className="ck" aria-hidden="true">✓</span> Unlimited story generation</li>
+                  <li><span className="ck" aria-hidden="true">✓</span> AI-illustrated pages</li>
+                  <li><span className="ck" aria-hidden="true">✓</span> Reusable characters</li>
                 </ul>
-                <Link className="btn btn--ghost btn--block" href="/login" style={{ marginTop: 'auto' }}>
-                  Start for free
-                </Link>
-              </article>
-
-              {/* Family (popular) */}
-              <article className="card card--float price-card popular">
-                <div className="between">
-                  <h3 className="t-h4">Family</h3>
-                  <span className="badge badge--tier">Most popular</span>
-                </div>
-                <p className="muted t-caption" style={{ margin: '4px 0 var(--s4)' }}>Best for regular bedtime makers.</p>
-                <div className="price-amt">$12<small>/mo</small></div>
-                <p className="t-caption muted" style={{ marginTop: '4px' }}>or $19 per single book</p>
-                <ul className="feat-list">
-                  <li><span className="ck" aria-hidden="true">✓</span> Unlimited full books, no watermark</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> High-resolution print-ready PDFs</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Up to 4 characters per book</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Regenerate pages anytime</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Re-download forever</li>
-                </ul>
-                <Link className="btn btn--block" href="/login" style={{ marginTop: 'auto' }}>
-                  Create your book
-                </Link>
-              </article>
-
-              {/* Gift */}
-              <article className="card price-card">
-                <h3 className="t-h4">Gift</h3>
-                <p className="muted t-caption" style={{ margin: '4px 0 var(--s4)' }}>One special book, beautifully boxed.</p>
-                <div className="price-amt">$29</div>
-                <ul className="feat-list">
-                  <li><span className="ck" aria-hidden="true">✓</span> One personalized print-ready book</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Premium hardcover-style PDF cover</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Add a printed dedication page</li>
-                  <li><span className="ck" aria-hidden="true">✓</span> Send as a gift link</li>
-                </ul>
-                <Link className="btn btn--secondary btn--block" href="/login" style={{ marginTop: 'auto' }}>
-                  Gift a book
-                </Link>
+                <button
+                  type="button"
+                  className="btn btn--block"
+                  style={{ marginTop: 'auto' }}
+                  disabled={subscribing}
+                  onClick={handleSubscribeClick}
+                >
+                  Subscribe — $5/mo
+                </button>
+                {checkoutError && <p className="error-text">{checkoutError}</p>}
               </article>
             </div>
           </div>
