@@ -2,19 +2,19 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Monetization
-current_phase: 3.1
-current_phase_name: landing-auth-ui
-status: verifying
-stopped_at: Phase 3.1 executed — 9/9 plans, verification human_needed (manual UAT)
-last_updated: "2026-07-17T12:24:51.212Z"
-last_activity: 2026-07-17
-last_activity_desc: Phase 3.1 execution started
+current_phase: 4
+current_phase_name: subscriptions-payments
+status: executing
+stopped_at: Plans 04-01..04-03 complete; 04-02 Task 1 (Stripe Dashboard setup) outstanding
+last_updated: "2026-09-18"
+last_activity: 2026-09-18
+last_activity_desc: Phase 4 plans 01-03 executed
 progress:
-  total_phases: 2
-  completed_phases: 1
-  total_plans: 9
-  completed_plans: 9
-  percent: 50
+  total_phases: 1
+  completed_phases: 0
+  total_plans: 7
+  completed_plans: 3
+  percent: 43
 ---
 
 # Project State
@@ -24,16 +24,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-19)
 
 **Core value:** A parent can turn a free-form idea plus reusable characters into a personalized, illustrated children's story that generates live, page by page.
-**Current focus:** Phase 3.1 — landing-auth-ui
+**Current focus:** Phase 4 — subscriptions-payments
 
 ## Current Position
 
-Phase: 3.1 (landing-auth-ui) — EXECUTING
-Plan: 9 of 9
-Status: Phase complete — ready for verification
-Last activity: 2026-07-17 — Phase 3.1 execution started
+Phase: 4 (subscriptions-payments) — EXECUTING
+Plan: 3 of 7
+Status: Backend billing core done (data model, Stripe tracer, generation gate). Blocked on Stripe Dashboard setup for the live smoke test.
+Last activity: 2026-09-18 — Phase 4 plans 01-03 executed
 
-Progress: [██████████] 100% (phases complete)
+Phase 3.1: complete, VERIFICATION.md filed 2026-07-17.
+
+Progress: [████------] 43% (3 of 7 plans)
 
 ## Performance Metrics
 
@@ -95,6 +97,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ### Pending Todos
 
+- **Phase 4 BLOCKING (owner):** Stripe test Dashboard setup — Product + $5.00/mo USD Price, Customer Portal configuration, and `stripe listen`. Then add `STRIPE_PRICE_ID` and `STRIPE_WEBHOOK_SECRET` to `backend/.env` (`STRIPE_SECRET_KEY` is already there). Until this is done no live checkout smoke test can run; all automated coverage passes without it.
 - Phase 3.1: `/terms` and `/privacy` are decided as real static pages, but the **copy is not decided** — product owner to supply text, or the pages ship with placeholder copy. Resolve at discuss/plan time.
 
 ### Blockers/Concerns
@@ -130,6 +133,6 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ## Session Continuity
 
-Last session: 2026-07-17T12:24:51.205Z
-Stopped at: Phase 3.1 executed — 9/9 plans, verification human_needed (manual UAT)
-Resume file: .planning/phases/03.1-landing-auth-ui/03.1-VERIFICATION.md
+Last session: 2026-08-13T11:42:52.433Z
+Stopped at: Phase 4 UI-SPEC approved
+Resume file: .planning/phases/04-subscriptions-payments/04-UI-SPEC.md
