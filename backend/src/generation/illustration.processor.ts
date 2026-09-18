@@ -1,4 +1,4 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
@@ -87,5 +87,15 @@ export class IllustrationProcessor extends WorkerHost {
         pageNumber,
       });
     }
+  }
+
+  /**
+   * BullMQ's Worker is an EventEmitter: an unlistened 'error' event crashes the
+   * process. Without this the worker's Redis connection closing during shutdown
+   * takes the whole process down.
+   */
+  @OnWorkerEvent('error')
+  onWorkerError(error: Error) {
+    this.logger.error('Illustration worker error', error.message);
   }
 }
