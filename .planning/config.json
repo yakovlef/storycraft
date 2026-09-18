@@ -1,3 +1,6 @@
 {
-  "response_language": "Russian — conduct all conversational replies, questions, and status updates in Russian; keep generated planning documents (PROJECT.md, REQUIREMENTS.md, ROADMAP.md, etc.), code, and commit messages in English."
+  "response_language": "Russian — conduct all conversational replies, questions, and status updates in Russian; keep generated planning documents (PROJECT.md, REQUIREMENTS.md, ROADMAP.md, etc.), code, and commit messages in English.",
+  "workflow": {
+    "_auto_chain_active": false
+  }
 }
