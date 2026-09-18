@@ -83,10 +83,20 @@ function IconGear() {
   );
 }
 
+function IconCard() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+      <path d="M2.5 9.5h19" />
+    </svg>
+  );
+}
+
 const NAV_LINKS = [
   { href: '/stories', label: 'My Books', icon: <IconBook /> },
   { href: '/create', label: 'Create New Book', icon: <IconPlus /> },
   { href: '/characters', label: 'My Characters', icon: <IconPeople /> },
+  { href: '/billing', label: 'Billing', icon: <IconCard /> },
   { href: '/settings', label: 'Settings', icon: <IconGear /> },
 ];
 
@@ -94,6 +104,7 @@ export default function AppShellLayout({ children }: { children: React.ReactNode
   const router = useRouter();
   const pathname = usePathname();
   const [me, setMe] = useState<Me | null>(null);
+  const [isSubscribed, setIsSubscribed] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -103,16 +114,28 @@ export default function AppShellLayout({ children }: { children: React.ReactNode
     }
 
     let cancelled = false;
-    fetchWithAuth('/auth/me').then(async (res) => {
+    Promise.all([
+      fetchWithAuth('/auth/me'),
+      // A billing read must never log the user out, so its failure is absorbed here.
+      fetchWithAuth('/billing/subscription').catch(() => null),
+    ]).then(async ([meRes, subRes]) => {
       if (cancelled) return;
-      if (!res.ok) {
+      if (!meRes.ok) {
         clearTokens();
         router.replace('/login');
         return;
       }
-      const data: Me = await res.json();
+      const data: Me = await meRes.json();
+
+      let subscribed = false;
+      if (subRes?.ok) {
+        const sub: { status?: string } | null = await subRes.json();
+        subscribed = sub?.status === 'active';
+      }
+
       if (cancelled) return;
       setMe(data);
+      setIsSubscribed(subscribed);
       setReady(true);
     });
     return () => {
@@ -164,6 +187,9 @@ export default function AppShellLayout({ children }: { children: React.ReactNode
                 <span className="here">{currentLabel}</span>
               </nav>
               <div className="topbar-right">
+                {isSubscribed && (
+                  <span className="badge badge--tier hide-mobile">Subscribed</span>
+                )}
                 <div className="avatar" title={identity || undefined} aria-label={identity || undefined}>
                   {identity ? getInitials(identity) : null}
                 </div>
@@ -181,6 +207,7 @@ export default function AppShellLayout({ children }: { children: React.ReactNode
         {(() => {
           const booksActive = isActive(pathname, '/stories');
           const charactersActive = isActive(pathname, '/characters');
+          const billingActive = isActive(pathname, '/billing');
           const settingsActive = isActive(pathname, '/settings');
           return (
             <>
@@ -194,6 +221,10 @@ export default function AppShellLayout({ children }: { children: React.ReactNode
               </Link>
               <Link href="/create" className="btn mobile-fab" aria-label="Create a new book">
                 <span aria-hidden="true">＋</span>
+              </Link>
+              <Link href="/billing" className={billingActive ? 'is-active' : undefined} aria-current={billingActive ? 'page' : undefined}>
+                <IconCard />
+                Billing
               </Link>
               <Link href="/settings" className={settingsActive ? 'is-active' : undefined} aria-current={settingsActive ? 'page' : undefined}>
                 <IconGear />

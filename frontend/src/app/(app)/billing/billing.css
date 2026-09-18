@@ -1,0 +1,28 @@
+.pay-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pay-table th {
+  text-align: left;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: var(--font-body);
+  color: var(--muted);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+
+.pay-table td {
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 15px;
+}
+
+.pay-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pay-table-wrap {
+  overflow-x: auto;
+}
