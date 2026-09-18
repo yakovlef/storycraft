@@ -18,8 +18,10 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  characters Character[]
-  books      Book[]
+  characters   Character[]
+  books        Book[]
+  subscription Subscription?
+  payments     Payment[]
 }
 
 model Character {
@@ -110,6 +112,38 @@ model BookIllustration {
   bookPage       BookPage?    @relation(fields: [bookPageId], references: [id])
 
   @@unique([bookId, illustrationId])
+}
+
+model Subscription {
+  id                   String    @id @default(uuid())
+  stripeCustomerId     String
+  stripeSubscriptionId String    @unique
+  stripePriceId        String
+  status               String
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([stripeCustomerId])
+}
+
+model Payment {
+  id              String    @id @default(uuid())
+  stripeInvoiceId String    @unique
+  amount          Int
+  currency        String
+  status          String
+  invoiceUrl      String?
+  paidAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 enum BookStatus {
