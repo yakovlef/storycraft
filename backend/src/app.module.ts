@@ -11,6 +11,7 @@ import { CharactersModule } from './characters/characters.module';
 import { BooksModule } from './books/books.module';
 import { AiModule } from './ai/ai.module';
 import { GenerationModule } from './generation/generation.module';
+import { BillingModule } from './billing/billing.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { GenerationModule } from './generation/generation.module';
     BooksModule,
     AiModule,
     GenerationModule,
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

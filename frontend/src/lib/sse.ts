@@ -1,5 +1,18 @@
 import { API_URL, getTokens } from './auth';
 
+/** Callers branch on status and code, never on the message text. */
+export class SseError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(message);
+    // Survives a serialisation round-trip.
+    this.name = 'SseError';
+  }
+}
+
 export interface SseEvent {
   event: string;
   data: unknown;
@@ -17,8 +30,21 @@ export async function* streamSse(
     signal,
   });
 
-  if (!res.ok || !res.body) {
-    throw new Error(`SSE failed: ${res.status}`);
+  if (!res.ok) {
+    let code: string | undefined;
+    try {
+      // A non-JSON error body must not itself crash the stream.
+      const body: unknown = await res.json();
+      const parsed = body as { code?: unknown };
+      if (typeof parsed?.code === 'string') code = parsed.code;
+    } catch {
+      code = undefined;
+    }
+    throw new SseError(`SSE failed: ${res.status}`, res.status, code);
+  }
+
+  if (!res.body) {
+    throw new SseError(`SSE failed: ${res.status}`, res.status);
   }
 
   const reader = res.body.getReader();

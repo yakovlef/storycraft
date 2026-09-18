@@ -34,3 +34,17 @@ export async function fetchWithAuth(path: string, options: RequestInit = {}) {
 export function getGoogleLoginUrl() {
   return `${API_URL}/auth/google`;
 }
+
+/**
+ * Nest serialises a null return as a 200 with a zero-byte body, which res.json()
+ * rejects on. Returns null for an empty or unparseable body instead of throwing.
+ */
+export async function readJson<T>(res: Response): Promise<T | null> {
+  const text = await res.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}

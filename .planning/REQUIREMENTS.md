@@ -53,6 +53,13 @@ Requirement IDs are stable handles for traceability between PROJECT.md, ROADMAP.
 
 ### Active (remaining MVP work)
 
+#### REQ-LANDING — Landing page and unified app UI
+- **Category**: UI
+- **Phase**: Phase 3.1
+- **Description**: The `design/` mockups are ported into the frontend: `design/landing.html` renders as a static page at `/`; `/login` is restyled and keeps driving the existing Google OAuth (REQ-AUTH); the personal cabinet matches `design/dashboard.html`; a shared sidebar + topbar shell wraps every authenticated route (`/characters`, `/characters/new`, `/create`, `/stories`, `/stories/[id]`, `/settings`) so navigation between sections is reachable from each; `design/styles.css` is the single design system (no dark mode); no dead links (`/terms` + `/privacy` exist; unbacked links and elements are removed).
+- **Constraint**: UI-first — no schema changes, no new API endpoints, no new auth logic. **One authorized exception** (product owner, 2026-07-17, Phase 3.1 plan 01 `identity-source: option-b`): `AuthController.getMe` is widened to read the `User` row and return `{ id, email, name, avatar, role }` instead of the JWT payload, because the topbar avatar, the greeting, and `/settings` have no identity data without it. No route, guard, schema, or token-flow change accompanies it. `design/` is authoritative for visual language only, never for entities, fields, or information architecture (its mockups model the superseded REQ-TEMPLATES product).
+- **Acceptance**: A visitor lands on `/`, signs in via `/login` → Google, and can reach every section of the app from the sidebar on any authenticated page; every rendered link resolves and every rendered element is backed by real data.
+
 #### REQ-SUBSCRIPTION — Subscription data model
 - **Category**: BILLING
 - **Phase**: Phase 4
@@ -124,6 +131,7 @@ Not required for v1. Scheduled as Phases 5–8 in ROADMAP.md. Acceptance criteri
 | REQ-STORY-CREATE | Phase 3 | Validated |
 | REQ-STREAM-GEN | Phase 3 | Validated |
 | REQ-STORAGE | Phase 2–3 | Validated |
+| REQ-LANDING | Phase 3.1 | Active |
 | REQ-SUBSCRIPTION | Phase 4 | Active |
 | REQ-PAYMENTS | Phase 4 | Active |
 | REQ-ACCESS-GATING | Phase 4 | Active |
@@ -138,8 +146,8 @@ Not required for v1. Scheduled as Phases 5–8 in ROADMAP.md. Acceptance criteri
 | REQ-PADDLE | — | Out of Scope |
 | REQ-TEMPLATES | — | Out of Scope |
 
-**Coverage:** All 3 active v1 requirements mapped to exactly one phase (Phase 4: 3). All 8 validated requirements mapped to completed phases. No orphans.
+**Coverage:** All 4 active v1 requirements mapped to exactly one phase (Phase 3.1: 1, Phase 4: 3). All 8 validated requirements mapped to completed phases. No orphans.
 
 ---
 *Requirements defined: 2026-06-19*
-*Last updated: 2026-06-19 after codebase map + planning reconciliation*
+*Last updated: 2026-07-17 — added REQ-LANDING (Phase 3.1), promised by ROADMAP.md as "to be added at plan time"*

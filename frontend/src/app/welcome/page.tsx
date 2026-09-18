@@ -6,26 +6,32 @@ export default function WelcomePage() {
   const router = useRouter();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-6 py-10 text-center">
-      <h1 className="mb-4 text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-        Welcome to Your Magical Storytelling Journey!
-      </h1>
-      <p className="mb-10 text-lg text-zinc-600 dark:text-zinc-400">
-        You&rsquo;re about to unlock a world of personalized bedtime stories that
-        will captivate your child&rsquo;s imagination and create lasting memories
-        together.
-      </p>
+    <div className="center" style={{ minHeight: '100vh' }}>
+      <div className="wrap-narrow" style={{ textAlign: 'center' }}>
+        <div className="empty-art floaty" style={{ margin: '0 auto var(--s4)' }}>
+          <svg viewBox="0 0 120 120" aria-hidden="true" width="96" height="96">
+            <ellipse cx="60" cy="74" rx="34" ry="32" fill="#FF8A65" />
+            <ellipse cx="60" cy="80" rx="20" ry="18" fill="#FFF8F0" />
+            <circle cx="49" cy="68" r="5" fill="#3A2E2A" />
+            <circle cx="71" cy="68" r="5" fill="#3A2E2A" />
+            <circle cx="50.5" cy="66.5" r="1.6" fill="#fff" />
+            <circle cx="72.5" cy="66.5" r="1.6" fill="#fff" />
+            <circle cx="44" cy="78" r="4" fill="#FFB6A0" />
+            <circle cx="76" cy="78" r="4" fill="#FFB6A0" />
+            <path d="M53 79 q7 6 14 0" stroke="#3A2E2A" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+            <path d="M60 14 l5 12 13 1 -10 9 3 13 -11-7 -11 7 3-13 -10-9 13-1z" fill="#FFD166" />
+          </svg>
+        </div>
+        <h1>Welcome to Your Magical Storytelling Journey!</h1>
+        <p className="t-body-lg muted" style={{ margin: '16px 0 40px' }}>
+          You&rsquo;re about to unlock a world of personalized bedtime stories that
+          will captivate your child&rsquo;s imagination and create lasting memories
+          together.
+        </p>
 
-      <button
-        onClick={() => router.push('/characters/new')}
-        className="mb-12 rounded-xl bg-zinc-900 px-8 py-4 text-lg font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-      >
-        Create Your First Character
-      </button>
-
-      <div className="space-y-1 text-sm text-zinc-500">
-        <p>Join over 80,000 families creating magical memories every night</p>
-        <p>4.8/5 rating from our families</p>
+        <button className="btn btn--lg" onClick={() => router.push('/characters/new')}>
+          Create Your First Character
+        </button>
       </div>
     </div>
   );
