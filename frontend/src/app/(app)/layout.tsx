@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { fetchWithAuth, getTokens, clearTokens } from '@/lib/auth';
+import { fetchWithAuth, getTokens, clearTokens, readJson } from '@/lib/auth';
 import './shell.css';
 
 interface Me {
@@ -125,11 +125,11 @@ export default function AppShellLayout({ children }: { children: React.ReactNode
         router.replace('/login');
         return;
       }
-      const data: Me = await meRes.json();
+      const data = await readJson<Me>(meRes);
 
       let subscribed = false;
       if (subRes?.ok) {
-        const sub: { status?: string } | null = await subRes.json();
+        const sub = await readJson<{ status?: string }>(subRes);
         subscribed = sub?.status === 'active';
       }
 
@@ -137,7 +137,11 @@ export default function AppShellLayout({ children }: { children: React.ReactNode
       setMe(data);
       setIsSubscribed(subscribed);
       setReady(true);
-    });
+    })
+      // Never leave the shell unrendered: a thrown read still paints the chrome.
+      .catch(() => {
+        if (!cancelled) setReady(true);
+      });
     return () => {
       cancelled = true;
     };

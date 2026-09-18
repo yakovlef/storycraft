@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { fetchWithAuth, getTokens, clearTokens } from '@/lib/auth';
+import { fetchWithAuth, getTokens, clearTokens, readJson } from '@/lib/auth';
 import './billing.css';
 
 interface Subscription {
@@ -81,15 +81,15 @@ function BillingPage() {
       }
 
       if (subRes?.ok) {
-        const data: Subscription | null = await subRes.json();
-        if (!cancelled) setSubscription(data && data.status ? data : null);
+        const data = await readJson<Subscription>(subRes);
+        if (!cancelled) setSubscription(data?.status ? data : null);
       } else if (!cancelled) {
         setSubscriptionError(true);
       }
 
       if (payRes?.ok) {
-        const data: Payment[] = await payRes.json();
-        if (!cancelled) setPayments(data);
+        const data = await readJson<Payment[]>(payRes);
+        if (!cancelled) setPayments(data ?? []);
       } else if (!cancelled) {
         setPaymentsError(true);
       }
@@ -112,7 +112,9 @@ function BillingPage() {
       // its own records, never from the request.
       const res = await fetchWithAuth(path, { method: 'POST' });
       if (!res.ok) throw new Error('request failed');
-      const { url } = (await res.json()) as { url: string };
+      const body = await readJson<{ url: string }>(res);
+      if (!body?.url) throw new Error('no url');
+      const { url } = body;
       // Full navigation, not a router push — the destination is another origin.
       window.location.href = url;
     } catch {
