@@ -14,6 +14,7 @@ import type { RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BillingService } from './billing.service';
+import { PaymentsService } from './payments.service';
 
 /**
  * JwtAuthGuard is applied PER ROUTE here, unlike every other controller in this
@@ -24,13 +25,30 @@ import { BillingService } from './billing.service';
 export class BillingController {
   private readonly logger = new Logger(BillingController.name);
 
-  constructor(private billingService: BillingService) {}
+  constructor(
+    private billingService: BillingService,
+    private paymentsService: PaymentsService,
+  ) {}
 
   @Post('checkout')
   @UseGuards(JwtAuthGuard)
   createCheckout(@Req() req: Request) {
     const user = req.user as { id: string; email: string };
     return this.billingService.createCheckoutSession(user.id, user.email);
+  }
+
+  @Post('portal')
+  @UseGuards(JwtAuthGuard)
+  createPortal(@Req() req: Request) {
+    const user = req.user as { id: string };
+    return this.billingService.createPortalSession(user.id);
+  }
+
+  @Get('payments')
+  @UseGuards(JwtAuthGuard)
+  getPayments(@Req() req: Request) {
+    const user = req.user as { id: string };
+    return this.paymentsService.findAllForUser(user.id);
   }
 
   @Post('webhook')

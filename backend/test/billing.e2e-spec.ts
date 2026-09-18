@@ -9,8 +9,10 @@ import { PrismaService } from './../src/prisma/prisma.service';
 import { STRIPE_CLIENT } from './../src/billing/stripe.provider';
 import {
   buildCheckoutSession,
+  buildInvoice,
   buildSubscription,
   checkoutSessionCompletedEvent,
+  invoicePaidEvent,
   subscriptionDeletedEvent,
 } from './fixtures/stripe-events';
 
@@ -41,6 +43,7 @@ describe('Billing (e2e)', () => {
 
   const stripeMock = {
     webhooks: new Stripe('sk_test_dummy').webhooks,
+    billingPortal: { sessions: { create: jest.fn() } },
     checkout: {
       sessions: {
         create: jest.fn() as jest.Mock<
@@ -120,8 +123,123 @@ describe('Billing (e2e)', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    await prisma.payment.deleteMany({
+      where: { userId: { in: [userA.id, userB.id] } },
+    });
     await prisma.subscription.deleteMany({
       where: { userId: { in: [userA.id, userB.id] } },
+    });
+  });
+
+  async function activateFor(user: { id: string }) {
+    stripeMock.subscriptions.retrieve.mockResolvedValue(
+      buildSubscription({
+        userId: user.id,
+        customerId: CUSTOMER_ID,
+        subscriptionId: SUBSCRIPTION_ID,
+        periodEnd: PERIOD_END,
+      }),
+    );
+    await postWebhook(
+      checkoutSessionCompletedEvent(
+        buildCheckoutSession({
+          userId: user.id,
+          customerId: CUSTOMER_ID,
+          subscription: SUBSCRIPTION_ID,
+        }),
+      ),
+    ).expect(200);
+  }
+
+  describe('payments and portal', () => {
+    it('records one Payment row from a signed invoice.paid', async () => {
+      await activateFor(userA);
+
+      await postWebhook(
+        invoicePaidEvent(
+          buildInvoice({ customerId: CUSTOMER_ID, subscriptionId: SUBSCRIPTION_ID }),
+        ),
+      ).expect(200);
+
+      const rows = await prisma.payment.findMany({ where: { userId: userA.id } });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ amount: 500, currency: 'usd', status: 'paid' });
+      expect(rows[0].paidAt).not.toBeNull();
+    });
+
+    it('stays at one row when Stripe redelivers the same invoice', async () => {
+      await activateFor(userA);
+      const event = invoicePaidEvent(
+        buildInvoice({ customerId: CUSTOMER_ID, subscriptionId: SUBSCRIPTION_ID }),
+      );
+
+      await postWebhook(event).expect(200);
+      await postWebhook(event).expect(200);
+
+      const rows = await prisma.payment.findMany({ where: { userId: userA.id } });
+      expect(rows).toHaveLength(1);
+    });
+
+    it('scopes GET /billing/payments to the caller', async () => {
+      await activateFor(userA);
+      await postWebhook(
+        invoicePaidEvent(
+          buildInvoice({ customerId: CUSTOMER_ID, subscriptionId: SUBSCRIPTION_ID }),
+        ),
+      ).expect(200);
+
+      const mine = await request(app.getHttpServer())
+        .get('/billing/payments')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .expect(200);
+      expect(mine.body).toHaveLength(1);
+
+      const theirs = await request(app.getHttpServer())
+        .get('/billing/payments')
+        .set('Authorization', `Bearer ${tokenB}`)
+        .expect(200);
+      expect(theirs.body).toEqual([]);
+    });
+
+    it('answers 200 with empty state for a user who never opened checkout', async () => {
+      await request(app.getHttpServer())
+        .get('/billing/payments')
+        .set('Authorization', `Bearer ${tokenB}`)
+        .expect(200)
+        .expect([]);
+      await request(app.getHttpServer())
+        .get('/billing/subscription')
+        .set('Authorization', `Bearer ${tokenB}`)
+        .expect(200)
+        .expect({});
+    });
+
+    it('refuses a portal session when there is no subscription', async () => {
+      await request(app.getHttpServer())
+        .post('/billing/portal')
+        .set('Authorization', `Bearer ${tokenB}`)
+        .expect(404);
+      expect(stripeMock.billingPortal.sessions.create).not.toHaveBeenCalled();
+    });
+
+    it('opens a portal session for the caller own Stripe customer', async () => {
+      await activateFor(userA);
+      stripeMock.billingPortal.sessions.create.mockResolvedValue({
+        url: 'https://billing.stripe.com/p/session',
+      });
+
+      const res = await request(app.getHttpServer())
+        .post('/billing/portal')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .expect(201);
+
+      expect((res.body as { url: string }).url).toContain('billing.stripe.com');
+      const args = stripeMock.billingPortal.sessions.create.mock.calls[0][0] as {
+        customer: string;
+        return_url: string;
+      };
+      expect(args.customer).toBe(CUSTOMER_ID);
+      expect(args.return_url).toContain('/billing');
     });
   });
 

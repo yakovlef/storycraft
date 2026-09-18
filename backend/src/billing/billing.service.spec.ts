@@ -1,11 +1,13 @@
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import { ForbiddenException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type Stripe from 'stripe';
 import { PrismaService } from '../prisma/prisma.service';
 import { BillingService } from './billing.service';
 import { STRIPE_CLIENT } from './stripe.provider';
 import { SubscriptionSyncService } from './subscription-sync.service';
+import { PaymentsService } from './payments.service';
+import { MailService } from './mail.service';
 
 const CONFIG: Record<string, string> = {
   STRIPE_SECRET_KEY: 'sk_test_dummy',
@@ -43,6 +45,7 @@ describe('BillingService', () => {
       };
     };
     subscriptions: { retrieve: jest.Mock };
+    billingPortal: { sessions: { create: jest.Mock } };
   };
   let sync: {
     upsertFromStripeSubscription: jest.Mock;
@@ -63,6 +66,7 @@ describe('BillingService', () => {
         },
       },
       subscriptions: { retrieve: jest.fn() },
+      billingPortal: { sessions: { create: jest.fn() } },
     };
     sync = {
       upsertFromStripeSubscription: jest.fn().mockResolvedValue(undefined),
@@ -75,6 +79,11 @@ describe('BillingService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: STRIPE_CLIENT, useValue: stripe },
         { provide: SubscriptionSyncService, useValue: sync },
+        {
+          provide: PaymentsService,
+          useValue: { recordPayment: jest.fn(), findAllForUser: jest.fn() },
+        },
+        { provide: MailService, useValue: { sendReceipt: jest.fn() } },
         {
           provide: ConfigService,
           useValue: { getOrThrow: (k: string) => CONFIG[k] },
@@ -191,6 +200,35 @@ describe('BillingService', () => {
       await service.syncFromCheckoutSession('cs_test_1', 'user-1');
 
       expect(sync.upsertFromStripeSubscription).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createPortalSession', () => {
+    it('opens the portal for the caller own stored customer', async () => {
+      prisma.subscription.findUnique.mockResolvedValue({
+        stripeCustomerId: 'cus_stored',
+      });
+      stripe.billingPortal.sessions.create.mockResolvedValue({
+        url: 'https://billing.stripe.com/p/x',
+      });
+
+      await expect(service.createPortalSession('user-1')).resolves.toEqual({
+        url: 'https://billing.stripe.com/p/x',
+      });
+
+      const args = stripe.billingPortal.sessions.create.mock.calls[0][0] as {
+        customer: string;
+        return_url: string;
+      };
+      expect(args.customer).toBe('cus_stored');
+      expect(args.return_url).toBe('http://localhost:3000/billing');
+    });
+
+    it('404s and calls Stripe not at all when there is no subscription', async () => {
+      await expect(service.createPortalSession('user-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
     });
   });
 });

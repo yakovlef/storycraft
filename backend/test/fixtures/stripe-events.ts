@@ -97,3 +97,44 @@ export function subscriptionDeletedEvent(
 ): Stripe.Event {
   return wrapEvent('customer.subscription.deleted', sub);
 }
+
+export function buildInvoice({
+  invoiceId = 'in_test_123',
+  customerId,
+  subscriptionId,
+  amount = 500,
+  currency = 'usd',
+  invoiceUrl = 'https://invoice.stripe.com/test',
+  paidAt = 1790000000,
+}: {
+  invoiceId?: string;
+  customerId: string;
+  subscriptionId: string;
+  amount?: number;
+  currency?: string;
+  invoiceUrl?: string | null;
+  paidAt?: number | null;
+}): Stripe.Invoice {
+  return {
+    id: invoiceId,
+    object: 'invoice',
+    customer: customerId,
+    currency,
+    amount_paid: amount,
+    amount_due: amount,
+    hosted_invoice_url: invoiceUrl,
+    status_transitions: { paid_at: paidAt },
+    parent: {
+      type: 'subscription_details',
+      subscription_details: { subscription: subscriptionId },
+    },
+  } as unknown as Stripe.Invoice;
+}
+
+export function invoicePaidEvent(invoice: Stripe.Invoice): Stripe.Event {
+  return wrapEvent('invoice.paid', invoice);
+}
+
+export function invoicePaymentFailedEvent(invoice: Stripe.Invoice): Stripe.Event {
+  return wrapEvent('invoice.payment_failed', invoice);
+}
